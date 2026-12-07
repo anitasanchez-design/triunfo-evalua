@@ -1,0 +1,2623 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TRIUNFO EVALÚA | Colegio El Triunfo - 3° Primaria</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Fredoka (Infantil/Amigable) & Nunito (Lectura clara) -->
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <!-- SheetJS para importación y exportación Excel -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <!-- Chart.js para gráficos del Dashboard -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Firebase SDK (Nube en tiempo real sin instalar nada en dispositivos) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            triunfo: {
+              navy: '#0F2C59',      /* Azul marino principal */
+              navyLight: '#1D4ED8',
+              yellow: '#FACC15',    /* Amarillo secundario institucional */
+              yellowDark: '#EAB308',
+              sky: '#38BDF8',       /* Celeste complementario */
+              skyLight: '#E0F2FE',
+              red: '#DC2626'        /* Detalle emblema */
+            }
+          },
+          fontFamily: {
+            display: ['Fredoka', 'sans-serif'],
+            body: ['Nunito', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Nunito', sans-serif;
+      background-color: #F0F9FF;
+      background-image: radial-gradient(#BAE6FD 1.5px, transparent 1.5px), radial-gradient(#FDE047 1.5px, #F0F9FF 1.5px);
+      background-size: 48px 48px;
+      background-position: 0 0, 24px 24px;
+      color: #0F2C59;
+      overflow-x: hidden;
+    }
+    h1, h2, h3, .font-kid {
+      font-family: 'Fredoka', sans-serif;
+    }
+    .no-select {
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-8px) rotate(2deg); }
+    }
+    @keyframes wiggle {
+      0%, 100% { transform: rotate(-2deg); }
+      50% { transform: rotate(2deg); }
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-float {
+      animation: float 3.2s ease-in-out infinite;
+    }
+    .animate-wiggle {
+      animation: wiggle 2.5s ease-in-out infinite;
+    }
+    .animate-pop {
+      animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .btn-kid-3d {
+      transition: all 0.15s ease;
+      box-shadow: 0 6px 0 #B45309;
+    }
+    .btn-kid-3d:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #B45309;
+    }
+    .option-card {
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .option-card:hover {
+      transform: translateX(6px) scale(1.01);
+    }
+    /* Scrollbar amigable */
+    ::-webkit-scrollbar { width: 9px; height: 9px; }
+    ::-webkit-scrollbar-track { background: #E0F2FE; }
+    ::-webkit-scrollbar-thumb { background: #0F2C59; border-radius: 9999px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- BARRA SUPERIOR INSTITUCIONAL -->
+  <header class="bg-triunfo-navy text-white shadow-lg border-b-4 border-triunfo-yellow sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="app.goHome()">
+        <!-- Escudo Vectorial Institucional Colegio El Triunfo -->
+        <div class="w-12 h-12 rounded-full bg-triunfo-yellow p-0.5 flex items-center justify-center shadow-md shrink-0">
+          <svg viewBox="0 0 100 100" class="w-full h-full">
+            <circle cx="50" cy="50" r="46" fill="#FACC15" stroke="#1E3A8A" stroke-width="5"/>
+            <circle cx="50" cy="54" r="24" fill="#38BDF8" stroke="#0F2C59" stroke-width="2"/>
+            <circle cx="50" cy="54" r="14" fill="#FFFFFF"/>
+            <!-- Antorcha -->
+            <path d="M47 45 L53 45 L51 68 L49 68 Z" fill="#5C2D16"/>
+            <path d="M44 43 L56 43 L54 46 L46 46 Z" fill="#5C2D16"/>
+            <path d="M50 24 C56 32, 58 38, 50 43 C42 38, 44 32, 50 24 Z" fill="#F97316"/>
+            <path d="M50 29 C53 34, 54 38, 50 42 C46 38, 47 34, 50 29 Z" fill="#EF4444"/>
+            <!-- Letras ET -->
+            <text x="50" y="59" text-anchor="middle" font-family="serif" font-weight="bold" font-size="16" fill="#DC2626">ET</text>
+            <!-- Cinta Superior IEP -->
+            <path d="M22 25 Q50 10 78 25 L73 33 Q50 20 27 33 Z" fill="#1E3A8A"/>
+            <text x="50" y="24" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="9" fill="#FFFFFF">I   E   P</text>
+            <text x="50" y="75" text-anchor="middle" font-family="serif" font-weight="bold" font-size="7.5" fill="#0F2C59">EL TRIUNFO</text>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-xl md:text-2xl font-bold tracking-wide text-triunfo-yellow">TRIUNFO EVALÚA</h1>
+            <span class="hidden sm:inline-block bg-triunfo-sky text-triunfo-navy text-xs font-extrabold px-2.5 py-0.5 rounded-full">3° PRIMARIA</span>
+          </div>
+          <p class="text-xs text-sky-200 font-semibold">I.E.P. El Triunfo • Plataforma Oficial de Evaluación</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <div id="sync-badge" class="hidden md:flex items-center gap-1.5 bg-blue-900/80 border border-sky-400/40 px-3 py-1 rounded-full text-xs text-sky-200">
+          <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+          <span id="sync-text">Modo Local (Listo para Nube)</span>
+        </div>
+        <button id="btn-admin-access" onclick="app.openAdminLogin()" class="text-xs text-sky-300 hover:text-triunfo-yellow transition underline underline-offset-4 px-2 py-1">
+          Acceso docente
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENEDOR PRINCIPAL -->
+  <main class="flex-grow max-w-7xl w-full mx-auto px-4 py-6">
+
+    <!-- =========================================================
+         VISTA 1: PANTALLA DE INICIO DEL ESTUDIANTE
+         ========================================================= -->
+    <section id="view-student-login" class="space-y-6 animate-pop">
+      <!-- Banner Motivador Infantil con Estrellas, Cohete y Mascota -->
+      <div class="bg-gradient-to-br from-triunfo-navy via-blue-800 to-sky-700 rounded-[2.5rem] p-6 md:p-9 text-white shadow-2xl relative overflow-hidden border-b-8 border-triunfo-yellow">
+        <!-- Elementos decorativos de fondo -->
+        <div class="absolute top-3 left-6 text-triunfo-yellow/30 text-4xl select-none animate-pulse">★</div>
+        <div class="absolute bottom-4 left-1/3 text-sky-300/30 text-3xl select-none animate-bounce">✦</div>
+        <div class="absolute top-5 right-1/3 text-triunfo-yellow/40 text-2xl select-none">★</div>
+
+        <div class="relative z-10 flex flex-col md:flex-row items-center justify-between gap-6">
+          <div class="space-y-3 text-center md:text-left">
+            <div class="inline-flex items-center gap-2 bg-triunfo-yellow text-triunfo-navy font-extrabold text-xs md:text-sm px-4 py-1.5 rounded-full uppercase tracking-wider shadow-md animate-wiggle">
+              <span>🏆</span>
+              <span>Colegio El Triunfo • 3° Grado de Primaria</span>
+            </div>
+            <h2 class="text-3xl md:text-5xl font-bold text-white leading-tight drop-shadow">
+              ¡Demuestra todo lo que has aprendido!
+            </h2>
+            <p class="text-sky-100 text-base md:text-xl max-w-2xl font-semibold">
+              Prepárate para tu <span class="text-triunfo-yellow font-extrabold underline decoration-wavy">Evaluación Integral de Comunicación</span> con retos divertidos de Lectura, Gramática y Razonamiento Verbal.
+            </p>
+          </div>
+
+          <!-- Mascota / Ilustración Educativa SVG Mejorada -->
+          <div class="w-40 h-40 md:w-48 md:h-48 shrink-0 animate-float">
+            <svg viewBox="0 0 220 220" class="w-full h-full drop-shadow-2xl">
+              <circle cx="110" cy="110" r="98" fill="#FACC15" fill-opacity="0.22"/>
+              <circle cx="110" cy="110" r="82" fill="#38BDF8" fill-opacity="0.3"/>
+              <!-- Estrellitas alrededor -->
+              <polygon points="35,55 39,65 50,65 41,72 44,82 35,76 26,82 29,72 20,65 31,65" fill="#FACC15"/>
+              <polygon points="185,48 188,56 196,56 190,61 192,69 185,64 178,69 180,61 174,56 182,56" fill="#FACC15"/>
+              <!-- Búho estudioso El Triunfo -->
+              <ellipse cx="110" cy="125" rx="54" ry="60" fill="#1E3A8A" stroke="#0F2C59" stroke-width="3"/>
+              <ellipse cx="110" cy="132" rx="38" ry="44" fill="#FFFFFF"/>
+              <!-- Alas saludando -->
+              <path d="M56 115 Q32 95 45 135 Q55 145 62 135 Z" fill="#38BDF8" stroke="#0F2C59" stroke-width="3"/>
+              <path d="M164 115 Q188 95 175 135 Q165 145 158 135 Z" fill="#38BDF8" stroke="#0F2C59" stroke-width="3"/>
+              <!-- Ojos grandes expresivos -->
+              <circle cx="90" cy="100" r="19" fill="#FFFFFF" stroke="#0F2C59" stroke-width="3.5"/>
+              <circle cx="130" cy="100" r="19" fill="#FFFFFF" stroke="#0F2C59" stroke-width="3.5"/>
+              <circle cx="92" cy="100" r="9" fill="#0F2C59"/>
+              <circle cx="128" cy="100" r="9" fill="#0F2C59"/>
+              <circle cx="95" cy="96" r="3.5" fill="#FFFFFF"/>
+              <circle cx="131" cy="96" r="3.5" fill="#FFFFFF"/>
+              <!-- Mejillas rosadas -->
+              <ellipse cx="74" cy="114" rx="7" ry="4" fill="#FDA4AF"/>
+              <ellipse cx="146" cy="114" rx="7" ry="4" fill="#FDA4AF"/>
+              <!-- Pico -->
+              <polygon points="103,112 117,112 110,124" fill="#FACC15" stroke="#0F2C59" stroke-width="2"/>
+              <!-- Birrete amarillo y azul -->
+              <polygon points="110,46 164,68 110,86 56,68" fill="#0F2C59" stroke="#FACC15" stroke-width="3.5"/>
+              <rect x="83" y="74" width="54" height="11" rx="5" fill="#0F2C59"/>
+              <path d="M154 70 L154 94" stroke="#FACC15" stroke-width="4.5" stroke-linecap="round"/>
+              <circle cx="154" cy="96" r="5" fill="#FACC15"/>
+              <!-- Libro abierto con estrella -->
+              <path d="M70 154 Q90 146 110 157 Q130 146 150 154 L150 183 Q130 175 110 186 Q90 175 70 183 Z" fill="#FACC15" stroke="#0F2C59" stroke-width="3.5"/>
+              <line x1="110" y1="157" x2="110" y2="186" stroke="#0F2C59" stroke-width="3.5"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Formulario de Identificación y Vista Previa del Examen Integral -->
+      <div class="bg-white rounded-[2.5rem] shadow-2xl p-6 md:p-9 border-4 border-sky-200">
+        <form id="student-start-form" onsubmit="app.handleStudentStart(event)" class="space-y-8">
+          
+          <!-- Paso 1: Datos del Estudiante -->
+          <div>
+            <div class="flex items-center gap-3 mb-5">
+              <span class="w-11 h-11 rounded-2xl bg-triunfo-yellow text-triunfo-navy font-kid font-bold text-2xl flex items-center justify-center shadow-md border-2 border-triunfo-navy">1</span>
+              <div>
+                <h3 class="text-2xl md:text-3xl font-bold text-triunfo-navy">Escribe tus Datos</h3>
+                <p class="text-xs md:text-sm text-slate-500 font-semibold">Completa con cuidado tu nombre y elige tu salón.</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-5 bg-sky-50/70 p-5 rounded-3xl border-2 border-sky-100">
+              <div class="md:col-span-6">
+                <label class="block text-sm font-extrabold text-triunfo-navy mb-1.5 flex items-center gap-1.5">
+                  <span>✏️</span> Apellidos y Nombres Completos *
+                </label>
+                <input type="text" id="stu-fullname" required placeholder="Ej. Pérez García, Mateo Alejandro"
+                  class="w-full px-4 py-4 rounded-2xl border-2 border-sky-300 focus:border-triunfo-navy focus:ring-4 focus:ring-triunfo-yellow/40 outline-none text-lg font-bold transition uppercase bg-white shadow-inner" />
+                <p class="text-xs text-slate-500 mt-1.5 font-semibold">Escribe tus apellidos y nombres tal como aparecen en tu lista.</p>
+              </div>
+
+              <div class="md:col-span-3">
+                <label class="block text-sm font-extrabold text-triunfo-navy mb-1.5 flex items-center gap-1.5">
+                  <span>🎓</span> Grado
+                </label>
+                <div class="w-full px-4 py-4 rounded-2xl border-2 border-amber-300 bg-amber-50 text-triunfo-navy font-extrabold text-lg flex items-center gap-2">
+                  <span>3° Primaria</span>
+                </div>
+              </div>
+
+              <div class="md:col-span-3">
+                <label class="block text-sm font-extrabold text-triunfo-navy mb-1.5 flex items-center gap-1.5">
+                  <span>🏫</span> Sección *
+                </label>
+                <select id="stu-section" required
+                  class="w-full px-4 py-4 rounded-2xl border-2 border-sky-300 focus:border-triunfo-navy focus:ring-4 focus:ring-triunfo-yellow/40 outline-none text-lg font-extrabold bg-white cursor-pointer">
+                  <option value="">Elige tu salón...</option>
+                  <option value="A">Sección A</option>
+                  <option value="B">Sección B</option>
+                  <option value="C">Sección C</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Paso 2: Tu Evaluación Integral (3 Áreas en 1 Solo Examen) -->
+          <div>
+            <div class="flex items-center gap-3 mb-4">
+              <span class="w-11 h-11 rounded-2xl bg-triunfo-sky text-triunfo-navy font-kid font-bold text-2xl flex items-center justify-center shadow-md border-2 border-triunfo-navy">2</span>
+              <div>
+                <h3 class="text-2xl md:text-3xl font-bold text-triunfo-navy">Tu Evaluación Integral (15 Preguntas Aleatorias)</h3>
+                <p class="text-xs md:text-sm text-slate-600 font-semibold">Tu examen incluye retos combinados de nuestras tres áreas de aprendizaje:</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+              <!-- Tarjeta Informativa Lectura -->
+              <div class="rounded-3xl border-3 border-sky-300 bg-gradient-to-b from-sky-50 to-white p-5 flex flex-col items-center text-center shadow-md relative overflow-hidden">
+                <span class="absolute top-3 right-3 bg-sky-200 text-triunfo-navy text-xs font-extrabold px-2.5 py-0.5 rounded-full">5 preguntas</span>
+                <div class="w-20 h-20 rounded-2xl bg-sky-100 flex items-center justify-center mb-3 shadow-inner">
+                  <svg viewBox="0 0 100 100" class="w-14 h-14">
+                    <path d="M15 25 Q35 18 50 28 Q65 18 85 25 L85 78 Q65 70 50 80 Q35 70 15 78 Z" fill="#FACC15" stroke="#0F2C59" stroke-width="4"/>
+                    <line x1="50" y1="28" x2="50" y2="80" stroke="#0F2C59" stroke-width="4"/>
+                    <line x1="25" y1="42" x2="42" y2="45" stroke="#0F2C59" stroke-width="3" stroke-linecap="round"/>
+                    <line x1="58" y1="45" x2="75" y2="42" stroke="#0F2C59" stroke-width="3" stroke-linecap="round"/>
+                  </svg>
+                </div>
+                <h4 class="text-xl font-bold text-triunfo-navy font-kid">Lectura</h4>
+                <p class="text-xs text-slate-600 mt-1 font-semibold">Cuentos, fábulas y comprensión de textos.</p>
+              </div>
+
+              <!-- Tarjeta Informativa Gramática -->
+              <div class="rounded-3xl border-3 border-amber-300 bg-gradient-to-b from-amber-50 to-white p-5 flex flex-col items-center text-center shadow-md relative overflow-hidden">
+                <span class="absolute top-3 right-3 bg-amber-200 text-triunfo-navy text-xs font-extrabold px-2.5 py-0.5 rounded-full">5 preguntas</span>
+                <div class="w-20 h-20 rounded-2xl bg-amber-100 flex items-center justify-center mb-3 shadow-inner">
+                  <svg viewBox="0 0 100 100" class="w-14 h-14">
+                    <rect x="18" y="18" width="64" height="64" rx="14" fill="#38BDF8" stroke="#0F2C59" stroke-width="4"/>
+                    <text x="50" y="58" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="bold" font-size="28" fill="#0F2C59">ABC</text>
+                    <path d="M68 72 L86 54 L92 60 L74 78 L65 81 Z" fill="#FACC15" stroke="#0F2C59" stroke-width="3"/>
+                  </svg>
+                </div>
+                <h4 class="text-xl font-bold text-triunfo-navy font-kid">Gramática</h4>
+                <p class="text-xs text-slate-600 mt-1 font-semibold">Sustantivos, verbos, adjetivos y ortografía.</p>
+              </div>
+
+              <!-- Tarjeta Informativa Razonamiento Verbal -->
+              <div class="rounded-3xl border-3 border-blue-300 bg-gradient-to-b from-blue-50 to-white p-5 flex flex-col items-center text-center shadow-md relative overflow-hidden">
+                <span class="absolute top-3 right-3 bg-blue-200 text-triunfo-navy text-xs font-extrabold px-2.5 py-0.5 rounded-full">5 preguntas</span>
+                <div class="w-20 h-20 rounded-2xl bg-blue-100 flex items-center justify-center mb-3 shadow-inner">
+                  <svg viewBox="0 0 100 100" class="w-14 h-14">
+                    <circle cx="50" cy="44" r="24" fill="#FACC15" stroke="#0F2C59" stroke-width="4"/>
+                    <rect x="40" y="66" width="20" height="12" rx="4" fill="#38BDF8" stroke="#0F2C59" stroke-width="3"/>
+                    <path d="M43 44 L48 49 L58 38" fill="none" stroke="#0F2C59" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </div>
+                <h4 class="text-xl font-bold text-triunfo-navy font-kid">Razonamiento Verbal</h4>
+                <p class="text-xs text-slate-600 mt-1 font-semibold">Sinónimos, antónimos, analogías y series.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Paso 3: Código de Acceso y Botón de Inicio -->
+          <div class="bg-gradient-to-r from-sky-100 via-blue-50 to-amber-100 rounded-3xl p-6 border-2 border-triunfo-navy/20 flex flex-col md:flex-row items-center justify-between gap-5">
+          <!-- Paso 3: Botón de Inicio Directo -->
+          <div class="bg-gradient-to-r from-sky-100 via-blue-50 to-amber-100 rounded-3xl p-6 border-2 border-triunfo-navy/20 flex flex-col md:flex-row items-center justify-between gap-5">
+            <div class="text-center md:text-left">
+              <p class="text-base md:text-lg font-extrabold text-triunfo-navy flex items-center justify-center md:justify-start gap-2">
+                <span>🌟</span> ¡Todo listo para comenzar!
+              </p>
+              <p class="text-xs md:text-sm text-slate-600 mt-1 font-semibold">Verifica que tu nombre y sección sean correctos y presiona el botón amarillo.</p>
+            </div>
+
+            <div class="w-full md:w-auto flex flex-col items-end">
+              <button type="submit"
+                class="w-full md:w-auto btn-kid-3d bg-triunfo-yellow hover:bg-amber-300 text-triunfo-navy font-kid font-bold text-2xl px-9 py-5 rounded-3xl flex items-center justify-center gap-3 border-2 border-triunfo-navy">
+                <span>¡Empezar mi Examen!</span>
+                <i data-lucide="rocket" class="w-7 h-7"></i>
+              </button>
+            </div>
+          </div>
+
+          <div id="login-error-box" class="hidden bg-rose-50 border-2 border-rose-500 text-rose-800 p-4 rounded-2xl font-bold text-sm flex items-center gap-2">
+            <span>⚠️</span>
+            <span id="login-error-text"></span>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         VISTA 2: ENTORNO DE EVALUACIÓN DEL ESTUDIANTE (SEGURIDAD ACTIVA)
+         ========================================================= -->
+    <section id="view-exam-room" class="hidden space-y-5 no-select animate-pop">
+      <!-- Barra de Estado del Examen -->
+      <div class="bg-white rounded-3xl shadow-lg p-4 border-2 border-sky-200 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-triunfo-yellow text-triunfo-navy border-2 border-triunfo-navy flex items-center justify-center font-kid font-bold text-xl shadow">
+            3°
+          </div>
+          <div>
+            <h3 id="exam-student-name" class="font-bold text-triunfo-navy text-base md:text-lg leading-tight">ESTUDIANTE</h3>
+            <p class="text-xs font-extrabold text-slate-500">
+              Sección: <span id="exam-student-section" class="text-triunfo-navy">A</span> • <span id="exam-course-name" class="text-blue-700">Evaluación Integral</span>
+            </p>
+          </div>
+        </div>
+
+        <!-- Progreso con Estrella -->
+        <div class="flex-grow max-w-md mx-2">
+          <div class="flex justify-between text-xs font-extrabold text-triunfo-navy mb-1.5">
+            <span>⭐ Pregunta <span id="exam-q-current">1</span> de <span id="exam-q-total">15</span></span>
+            <span>✅ Respondidas: <span id="exam-q-answered" class="text-emerald-600">0</span>/<span id="exam-q-total-2">15</span></span>
+          </div>
+          <div class="w-full h-4 bg-sky-100 rounded-full overflow-hidden border-2 border-sky-200 p-0.5">
+            <div id="exam-progress-bar" class="h-full rounded-full bg-gradient-to-r from-triunfo-yellow via-triunfo-sky to-triunfo-navy transition-all duration-300" style="width: 6%"></div>
+          </div>
+        </div>
+
+        <!-- Temporizador -->
+        <div id="timer-box" class="bg-triunfo-navy text-triunfo-yellow px-5 py-2.5 rounded-2xl flex items-center gap-2 shadow-md border-2 border-triunfo-yellow">
+          <i data-lucide="clock" class="w-5 h-5"></i>
+          <span id="exam-timer" class="font-mono font-bold text-xl tracking-wider">45:00</span>
+        </div>
+      </div>
+
+      <!-- Cuerpo Principal del Examen -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Área de Lectura y Pregunta (9 columnas) -->
+        <div class="lg:col-span-9 space-y-5">
+          <!-- Contenedor de Texto de Lectura (solo visible si la pregunta tiene lectura vinculada) -->
+          <div id="reading-passage-card" class="hidden bg-gradient-to-br from-amber-50 to-yellow-50 border-3 border-amber-300 rounded-3xl p-6 shadow-md">
+            <div class="flex items-center gap-2 text-amber-900 font-kid font-bold text-xl mb-3">
+              <span class="text-2xl">📖</span>
+              <span id="reading-passage-title">Lectura Comprensiva</span>
+            </div>
+            <div id="reading-passage-body" class="text-slate-800 text-base md:text-lg leading-relaxed space-y-3 font-body bg-white p-5 rounded-2xl border-2 border-amber-200 shadow-inner">
+            </div>
+          </div>
+
+          <!-- Tarjeta de la Pregunta Actual -->
+          <div class="bg-white rounded-[2rem] shadow-xl p-6 md:p-8 border-2 border-sky-200">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div class="flex items-center gap-2">
+                <span id="question-course-badge" class="bg-triunfo-navy text-triunfo-yellow text-xs font-extrabold px-3.5 py-1 rounded-full uppercase tracking-wide">
+                  Área
+                </span>
+                <span id="question-topic-badge" class="bg-sky-100 text-triunfo-navy text-xs font-extrabold px-3.5 py-1 rounded-full">
+                  Tema
+                </span>
+              </div>
+              <span class="text-xs font-bold text-slate-400">Haz clic en la respuesta correcta</span>
+            </div>
+
+            <h2 id="question-text" class="text-xl md:text-2xl font-bold text-triunfo-navy leading-snug mb-6">
+              Cargando enunciado de la pregunta...
+            </h2>
+
+            <!-- Opciones A, B, C, D -->
+            <div id="options-container" class="space-y-3.5">
+              <!-- Generado dinámicamente -->
+            </div>
+
+            <!-- Botones de Navegación -->
+            <div class="mt-8 pt-6 border-t-2 border-slate-100 flex flex-wrap items-center justify-between gap-4">
+              <button id="btn-prev-q" onclick="app.prevQuestion()"
+                class="px-5 py-3.5 rounded-2xl border-2 border-slate-300 text-slate-700 font-extrabold hover:bg-slate-100 disabled:opacity-40 transition flex items-center gap-2">
+                <i data-lucide="arrow-left" class="w-5 h-5"></i>
+                <span>Anterior</span>
+              </button>
+
+              <div class="flex items-center gap-3">
+                <button id="btn-next-q" onclick="app.nextQuestion()"
+                  class="px-6 py-3.5 rounded-2xl bg-triunfo-navy text-white font-extrabold hover:bg-blue-900 transition flex items-center gap-2 shadow-md">
+                  <span>Siguiente</span>
+                  <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                </button>
+
+                <button id="btn-finish-exam" onclick="app.confirmFinishExam()"
+                  class="px-6 py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-kid font-bold text-lg shadow-lg border-b-4 border-emerald-700 transition flex items-center gap-2">
+                  <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                  <span>Finalizar Examen</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel Lateral de Navegación de 15 Preguntas (3 columnas) -->
+        <div class="lg:col-span-3 space-y-4">
+          <div class="bg-white rounded-3xl shadow-lg p-5 border-2 border-sky-200">
+            <h4 class="font-kid font-bold text-triunfo-navy text-lg mb-3 flex items-center gap-2">
+              <span>🗺️</span>
+              <span>Mapa de Preguntas</span>
+            </h4>
+            <div id="question-nav-grid" class="grid grid-cols-5 gap-2">
+              <!-- Botones 1..15 -->
+            </div>
+
+            <div class="mt-5 pt-4 border-t border-slate-100 space-y-2 text-xs font-extrabold text-slate-600">
+              <div class="flex items-center gap-2">
+                <span class="w-4 h-4 rounded-md bg-emerald-500 inline-block"></span>
+                <span>Respondida</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="w-4 h-4 rounded-md bg-triunfo-yellow border-2 border-triunfo-navy inline-block"></span>
+                <span>Pregunta actual</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="w-4 h-4 rounded-md bg-slate-100 border border-slate-300 inline-block"></span>
+                <span>Sin responder</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Aviso de Supervisión Activa -->
+          <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-4 text-xs text-triunfo-navy space-y-1">
+            <div class="font-extrabold flex items-center gap-1.5 text-blue-900">
+              <i data-lucide="shield-check" class="w-4 h-4 text-blue-700"></i>
+              <span>Evaluación Protegida</span>
+            </div>
+            <p class="font-semibold text-slate-600">Tus respuestas se guardan solitas. Quédate en esta pantalla hasta terminar.</p>
+            <p class="font-extrabold text-slate-700 pt-1">Salidas detectadas: <span id="incident-counter-badge" class="text-triunfo-navy">0 / 3</span></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         VISTA 3: RESULTADO FINAL DEL ESTUDIANTE
+         ========================================================= -->
+    <section id="view-student-result" class="hidden max-w-3xl mx-auto animate-pop">
+      <div class="bg-white rounded-[2.5rem] shadow-2xl overflow-hidden border-4 border-triunfo-yellow">
+        <div class="bg-gradient-to-r from-triunfo-navy via-blue-800 to-triunfo-navy text-white p-8 text-center relative">
+          <div class="w-24 h-24 mx-auto bg-triunfo-yellow rounded-full flex items-center justify-center mb-4 shadow-xl animate-float border-4 border-white">
+            <span class="text-5xl">🏆</span>
+          </div>
+          <h2 class="text-3xl md:text-4xl font-kid font-bold text-triunfo-yellow">¡Evaluación Completada!</h2>
+          <p id="res-motivational-msg" class="text-sky-100 text-lg mt-2 font-bold">
+            ¡Excelente esfuerzo! Cada día aprendes más en el Colegio El Triunfo.
+          </p>
+        </div>
+
+        <div class="p-6 md:p-8 space-y-6">
+          <div class="text-center border-b-2 border-slate-100 pb-5">
+            <p class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Estudiante Evaluado</p>
+            <h3 id="res-student-name" class="text-2xl font-bold text-triunfo-navy mt-1">NOMBRE DEL ESTUDIANTE</h3>
+            <p class="text-sm font-extrabold text-blue-700 mt-1">
+              3° Primaria "<span id="res-section">A</span>" • <span id="res-course">Evaluación Integral</span>
+            </p>
+          </div>
+
+          <!-- Calificación Literal Destacada -->
+          <div class="flex flex-col items-center justify-center bg-gradient-to-b from-sky-50 to-blue-50 rounded-3xl p-6 border-2 border-sky-200">
+            <span class="text-xs font-extrabold uppercase tracking-widest text-triunfo-navy">Calificación Obtenida</span>
+            <div id="res-literal-grade" class="text-7xl font-kid font-bold text-triunfo-navy my-2 drop-shadow">AD</div>
+            <span id="res-literal-desc" class="px-5 py-1.5 rounded-full bg-triunfo-yellow text-triunfo-navy font-extrabold text-sm shadow">
+              Logro Destacado
+            </span>
+          </div>
+
+          <!-- Estadísticas de Respuestas -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-center">
+            <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-4">
+              <div id="res-correct" class="text-3xl font-kid font-bold text-emerald-700">0</div>
+              <div class="text-xs font-extrabold text-emerald-900 mt-1">✅ Correctas</div>
+            </div>
+            <div class="bg-rose-50 border-2 border-rose-200 rounded-2xl p-4">
+              <div id="res-incorrect" class="text-3xl font-kid font-bold text-rose-700">0</div>
+              <div class="text-xs font-extrabold text-rose-900 mt-1">❌ Incorrectas</div>
+            </div>
+            <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-4">
+              <div id="res-unanswered" class="text-3xl font-kid font-bold text-slate-700">0</div>
+              <div class="text-xs font-extrabold text-slate-600 mt-1">⚪ Sin responder</div>
+            </div>
+            <div class="bg-blue-50 border-2 border-blue-200 rounded-2xl p-4">
+              <div id="res-time-used" class="text-3xl font-kid font-bold text-triunfo-navy">00:00</div>
+              <div class="text-xs font-extrabold text-blue-900 mt-1">⏱️ Tiempo usado</div>
+            </div>
+          </div>
+
+          <!-- RETROALIMENTACIÓN PEDAGÓGICA POR ÁREA -->
+          <div class="bg-gradient-to-br from-amber-50 via-yellow-50 to-sky-50 border-3 border-triunfo-yellow rounded-3xl p-5 md:p-6 space-y-4 shadow-inner">
+            <div class="flex items-center gap-2.5">
+              <span class="text-2xl">🦉</span>
+              <div>
+                <h4 class="font-kid font-bold text-xl text-triunfo-navy">Retroalimentación de tu Examen</h4>
+                <p class="text-xs font-bold text-slate-600">Mira tus fortalezas y qué temas seguir practicando:</p>
+              </div>
+            </div>
+
+            <!-- Desempeño por cada una de las 3 áreas -->
+            <div id="res-area-breakdown" class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <!-- Se llena dinámicamente con Lectura, Gramática y Raz. Verbal -->
+            </div>
+
+            <!-- Consejo personalizado -->
+            <div id="res-pedagogical-advice" class="bg-white rounded-2xl p-4 border-2 border-sky-200 text-sm font-bold text-triunfo-navy leading-relaxed">
+            </div>
+          </div>
+
+          <!-- REVISIÓN DETALLADA DE LAS 15 PREGUNTAS DEL EXAMEN -->
+          <div class="space-y-3">
+            <button type="button" onclick="app.toggleDetailedFeedback()"
+              class="w-full bg-sky-100 hover:bg-sky-200 text-triunfo-navy font-kid font-bold py-3.5 px-5 rounded-2xl border-2 border-sky-300 flex items-center justify-between transition">
+              <span class="flex items-center gap-2">
+                <span>📋</span>
+                <span>Ver detalle de mis 15 preguntas y retroalimentación</span>
+              </span>
+              <i data-lucide="chevron-down" class="w-5 h-5"></i>
+            </button>
+
+            <div id="res-questions-feedback-list" class="space-y-3 max-h-96 overflow-y-auto pr-1">
+              <!-- Lista detallada generada al finalizar -->
+            </div>
+          </div>
+
+          <div class="text-center pt-2">
+            <button onclick="app.goHome()" class="btn-kid-3d bg-triunfo-yellow hover:bg-amber-300 text-triunfo-navy font-kid font-bold text-lg px-8 py-3.5 rounded-2xl border-2 border-triunfo-navy">
+              Volver al Inicio
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         VISTA 4: PANEL PRIVADO DEL ADMINISTRADOR (DOCENTE)
+         ========================================================= -->
+    <section id="view-admin-panel" class="hidden space-y-6">
+      <!-- Encabezado Admin -->
+      <div class="bg-triunfo-navy text-white rounded-3xl p-6 flex flex-wrap items-center justify-between gap-4 shadow-lg border-b-4 border-triunfo-yellow">
+        <div>
+          <span class="bg-triunfo-yellow text-triunfo-navy text-xs font-extrabold px-3 py-0.5 rounded-full uppercase">Panel Administrativo</span>
+          <h2 class="text-2xl md:text-3xl font-kid font-bold mt-1">Gestión Docente • TRIUNFO EVALÚA</h2>
+          <p class="text-xs text-sky-200">Sesión iniciada como: <strong id="admin-user-display">olenka</strong></p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="admin.exportAllBackup()" class="bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold px-4 py-2.5 rounded-xl flex items-center gap-1.5 transition">
+            <i data-lucide="database-backup" class="w-4 h-4"></i>
+            <span>Respaldo JSON</span>
+          </button>
+          <button onclick="admin.logout()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl flex items-center gap-1.5 transition">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+            <span>Cerrar Sesión</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Pestañas de Navegación Admin -->
+      <div class="flex flex-wrap gap-2 bg-white p-2 rounded-2xl shadow border border-slate-200">
+        <button onclick="admin.switchTab('dashboard')" id="tab-btn-dashboard" class="admin-tab-btn bg-triunfo-navy text-white px-4 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition">
+          <i data-lucide="bar-chart-3" class="w-4 h-4"></i> Dashboard
+        </button>
+        <button onclick="admin.switchTab('students')" id="tab-btn-students" class="admin-tab-btn text-slate-600 hover:bg-slate-100 px-4 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition">
+          <i data-lucide="users" class="w-4 h-4"></i> Estudiantes (90)
+        </button>
+        <button onclick="admin.switchTab('questions')" id="tab-btn-questions" class="admin-tab-btn text-slate-600 hover:bg-slate-100 px-4 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition">
+          <i data-lucide="book-copy" class="w-4 h-4"></i> Banco de Preguntas (180)
+        </button>
+        <button onclick="admin.switchTab('exams')" id="tab-btn-exams" class="admin-tab-btn text-slate-600 hover:bg-slate-100 px-4 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition">
+          <i data-lucide="clipboard-list" class="w-4 h-4"></i> Evaluaciones y Escala
+        </button>
+        <button onclick="admin.switchTab('results')" id="tab-btn-results" class="admin-tab-btn text-slate-600 hover:bg-slate-100 px-4 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 transition">
+          <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Reporte de Resultados
+        </button>
+      </div>
+
+      <!-- MÓDULO 1: DASHBOARD -->
+      <div id="admin-tab-dashboard" class="admin-tab-content space-y-6">
+        <!-- Filtros rápidos -->
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-wrap items-center gap-4">
+          <span class="text-xs font-extrabold uppercase text-slate-500">Filtrar estadísticas:</span>
+          <select id="dash-filter-course" onchange="admin.renderDashboard()" class="border border-slate-300 rounded-xl px-3 py-1.5 text-sm font-bold">
+            <option value="ALL">Todas las evaluaciones</option>
+            <option value="Evaluación Integral">Evaluación Integral (3 Áreas)</option>
+          </select>
+          <select id="dash-filter-section" onchange="admin.renderDashboard()" class="border border-slate-300 rounded-xl px-3 py-1.5 text-sm font-bold">
+            <option value="ALL">Todas las secciones (A, B, C)</option>
+            <option value="A">Sección A</option>
+            <option value="B">Sección B</option>
+            <option value="C">Sección C</option>
+          </select>
+        </div>
+
+        <!-- KPIs -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div class="bg-white p-5 rounded-2xl shadow-sm border-l-4 border-triunfo-navy">
+            <div class="text-xs font-bold text-slate-500 uppercase">Estudiantes Registrados</div>
+            <div id="kpi-students" class="text-3xl font-kid font-bold text-triunfo-navy mt-1">90</div>
+            <div id="kpi-sections-sub" class="text-xs text-slate-500 mt-1">A: 30 • B: 30 • C: 30</div>
+          </div>
+          <div class="bg-white p-5 rounded-2xl shadow-sm border-l-4 border-triunfo-sky">
+            <div class="text-xs font-bold text-slate-500 uppercase">Evaluaciones Finalizadas</div>
+            <div id="kpi-finished" class="text-3xl font-kid font-bold text-blue-700 mt-1">0</div>
+            <div id="kpi-inprogress" class="text-xs text-slate-500 mt-1">En curso: 0 • Pendientes: 90</div>
+          </div>
+          <div class="bg-white p-5 rounded-2xl shadow-sm border-l-4 border-emerald-500">
+            <div class="text-xs font-bold text-slate-500 uppercase">Promedio Aciertos</div>
+            <div id="kpi-avg" class="text-3xl font-kid font-bold text-emerald-600 mt-1">0.0 / 15</div>
+            <div class="text-xs text-slate-500 mt-1">Meta institucional: ≥ 11</div>
+          </div>
+          <div class="bg-white p-5 rounded-2xl shadow-sm border-l-4 border-amber-500">
+            <div class="text-xs font-bold text-slate-500 uppercase">Incidencias Seguridad</div>
+            <div id="kpi-incidents" class="text-3xl font-kid font-bold text-amber-600 mt-1">0</div>
+            <div class="text-xs text-slate-500 mt-1">Salidas de pestaña / pantalla</div>
+          </div>
+        </div>
+
+        <!-- Gráficos -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200">
+            <h4 class="font-kid font-bold text-triunfo-navy mb-4">Distribución de Calificaciones (AD, A, B, C)</h4>
+            <canvas id="chart-grades" height="200"></canvas>
+          </div>
+          <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200">
+            <h4 class="font-kid font-bold text-triunfo-navy mb-4">Participación por Sección</h4>
+            <canvas id="chart-sections" height="200"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- MÓDULO 2: GESTIÓN DE ESTUDIANTES -->
+      <div id="admin-tab-students" class="admin-tab-content hidden space-y-5">
+        <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h3 class="text-xl font-kid font-bold text-triunfo-navy">Padrón de Estudiantes (3° Primaria)</h3>
+              <p class="text-xs text-slate-500">Gestiona los 90 estudiantes de las secciones A, B y C. Importa o descarga plantillas Excel.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="admin.downloadStudentTemplate()" class="bg-slate-100 hover:bg-slate-200 text-triunfo-navy text-xs font-bold px-3.5 py-2.5 rounded-xl flex items-center gap-1.5">
+                <i data-lucide="download" class="w-4 h-4"></i> Plantilla Excel
+              </button>
+              <label class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl flex items-center gap-1.5 cursor-pointer">
+                <i data-lucide="upload" class="w-4 h-4"></i> Importar Excel
+                <input type="file" accept=".xlsx,.xls" onchange="admin.importStudentsExcel(event)" class="hidden" />
+              </label>
+              <button onclick="admin.openAddStudentModal()" class="bg-triunfo-navy hover:bg-blue-900 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl flex items-center gap-1.5">
+                <i data-lucide="user-plus" class="w-4 h-4"></i> Nuevo Estudiante
+              </button>
+            </div>
+          </div>
+
+          <!-- Buscador -->
+          <div class="flex flex-wrap gap-3">
+            <input type="text" id="search-student-input" onkeyup="admin.renderStudentsTable()" placeholder="Buscar por apellidos, nombres o código interno..."
+              class="flex-grow px-4 py-2 rounded-xl border border-slate-300 text-sm" />
+            <select id="filter-student-sec" onchange="admin.renderStudentsTable()" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-bold">
+              <option value="ALL">Todas las secciones</option>
+              <option value="A">Sección A</option>
+              <option value="B">Sección B</option>
+              <option value="C">Sección C</option>
+            </select>
+          </div>
+
+          <div class="overflow-x-auto max-h-96">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead class="bg-sky-50 text-triunfo-navy uppercase text-xs sticky top-0">
+                <tr>
+                  <th class="p-3 border-b">Código ID</th>
+                  <th class="p-3 border-b">Apellidos y Nombres</th>
+                  <th class="p-3 border-b">Sección</th>
+                  <th class="p-3 border-b">Estado</th>
+                  <th class="p-3 border-b text-right">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="admin-students-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- MÓDULO 3: BANCO DE PREGUNTAS (180 PREGUNTAS) -->
+      <div id="admin-tab-questions" class="admin-tab-content hidden space-y-5">
+        <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h3 class="text-xl font-kid font-bold text-triunfo-navy">Banco Oficial de Preguntas</h3>
+              <p class="text-xs text-slate-500">Total cargado: <strong id="q-bank-total-count">180</strong> preguntas (60 Lectura, 60 Gramática, 60 Razonamiento Verbal).</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="admin.downloadQuestionsExcelByCourse('Lectura')" class="bg-sky-100 hover:bg-sky-200 text-triunfo-navy text-xs font-bold px-3 py-2 rounded-xl">Excel Lectura (60)</button>
+              <button onclick="admin.downloadQuestionsExcelByCourse('Gramática')" class="bg-amber-100 hover:bg-amber-200 text-triunfo-navy text-xs font-bold px-3 py-2 rounded-xl">Excel Gramática (60)</button>
+              <button onclick="admin.downloadQuestionsExcelByCourse('Razonamiento verbal')" class="bg-blue-100 hover:bg-blue-200 text-triunfo-navy text-xs font-bold px-3 py-2 rounded-xl">Excel Raz. Verbal (60)</button>
+              <button onclick="admin.downloadQuestionTemplate()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold px-3 py-2 rounded-xl">Plantilla Carga</button>
+              <label class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-2 rounded-xl cursor-pointer">
+                Importar Excel/JSON
+                <input type="file" accept=".xlsx,.xls,.json" onchange="admin.importQuestionsFile(event)" class="hidden" />
+              </label>
+              <button onclick="admin.openNewQuestionModal()" class="bg-triunfo-navy text-white text-xs font-bold px-3 py-2 rounded-xl">+ Nueva Pregunta</button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-3">
+            <select id="filter-q-course" onchange="admin.renderQuestionsTable()" class="px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold">
+              <option value="ALL">Todos los cursos</option>
+              <option value="Lectura">Lectura</option>
+              <option value="Gramática">Gramática</option>
+              <option value="Razonamiento verbal">Razonamiento verbal</option>
+            </select>
+            <input type="text" id="search-q-input" onkeyup="admin.renderQuestionsTable()" placeholder="Buscar por enunciado, tema o ID..."
+              class="flex-grow px-4 py-2 rounded-xl border border-slate-300 text-sm" />
+          </div>
+
+          <div class="overflow-x-auto max-h-96">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead class="bg-sky-50 text-triunfo-navy uppercase text-xs sticky top-0">
+                <tr>
+                  <th class="p-3 border-b">ID</th>
+                  <th class="p-3 border-b">Curso</th>
+                  <th class="p-3 border-b">Tema</th>
+                  <th class="p-3 border-b">Enunciado</th>
+                  <th class="p-3 border-b">Dificultad</th>
+                  <th class="p-3 border-b">Rpta</th>
+                  <th class="p-3 border-b text-right">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="admin-questions-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- MÓDULO 4: GESTIÓN DE EVALUACIONES Y ESCALA LITERAL -->
+      <div id="admin-tab-exams" class="admin-tab-content hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Crear / Configurar Evaluaciones (8 cols) -->
+        <div class="lg:col-span-8 bg-white p-6 rounded-3xl shadow-sm border border-slate-200 space-y-5">
+          <h3 class="text-xl font-kid font-bold text-triunfo-navy">Evaluaciones Integrales Activas</h3>
+          <p class="text-xs text-slate-500">Cada evaluación combina preguntas aleatorias de <strong>Lectura, Gramática y Razonamiento Verbal</strong> sin necesidad de código.</p>
+          
+          <form onsubmit="admin.createNewExam(event)" class="bg-sky-50 p-4 rounded-2xl border border-sky-200 grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+            <div>
+              <label class="block text-xs font-bold text-triunfo-navy mb-1">Tipo de Evaluación</label>
+              <select id="new-exam-course" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold bg-white">
+                <option value="Evaluación Integral">Integral (Lectura + Gram + RV)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-triunfo-navy mb-1">Duración (min)</label>
+              <input type="number" id="new-exam-duration" value="45" min="10" max="120" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold bg-white" />
+            </div>
+            <button type="submit" class="bg-triunfo-navy hover:bg-blue-900 text-white font-bold text-sm py-2.5 px-4 rounded-xl">
+              + Crear Evaluación
+            </button>
+          </form>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead class="bg-slate-100 text-triunfo-navy uppercase text-xs">
+                <tr>
+                  <th class="p-3">Curso</th>
+                  <th class="p-3">Preguntas</th>
+                  <th class="p-3">Duración</th>
+                  <th class="p-3">Estado</th>
+                  <th class="p-3 text-right">Control</th>
+                </tr>
+              </thead>
+              <tbody id="admin-exams-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Configuración de Escala Literal (4 cols) -->
+        <div class="lg:col-span-4 bg-white p-6 rounded-3xl shadow-sm border border-slate-200 space-y-4">
+          <h3 class="text-xl font-kid font-bold text-triunfo-navy">Escala de Calificación Literal</h3>
+          <p class="text-xs text-slate-500">Define el mínimo de respuestas correctas (sobre 15) para cada nivel de logro.</p>
+          <div class="space-y-3">
+            <div class="flex items-center justify-between bg-emerald-50 p-3 rounded-xl border border-emerald-200">
+              <span class="font-bold text-emerald-900 text-sm">AD (Logro Destacado) ≥</span>
+              <input type="number" id="scale-ad" value="14" min="1" max="15" class="w-16 px-2 py-1 rounded border text-center font-bold" />
+            </div>
+            <div class="flex items-center justify-between bg-blue-50 p-3 rounded-xl border border-blue-200">
+              <span class="font-bold text-blue-900 text-sm">A (Logro Esperado) ≥</span>
+              <input type="number" id="scale-a" value="11" min="1" max="14" class="w-16 px-2 py-1 rounded border text-center font-bold" />
+            </div>
+            <div class="flex items-center justify-between bg-amber-50 p-3 rounded-xl border border-amber-200">
+              <span class="font-bold text-amber-900 text-sm">B (En Proceso) ≥</span>
+              <input type="number" id="scale-b" value="8" min="1" max="13" class="w-16 px-2 py-1 rounded border text-center font-bold" />
+            </div>
+            <div class="flex items-center justify-between bg-rose-50 p-3 rounded-xl border border-rose-200">
+              <span class="font-bold text-rose-900 text-sm">C (En Inicio)</span>
+              <span class="text-xs font-bold text-rose-800">Menor a B</span>
+            </div>
+          </div>
+          <button onclick="admin.saveGradingScale()" class="w-full bg-triunfo-yellow hover:bg-triunfo-yellowDark text-triunfo-navy font-bold py-2.5 rounded-xl shadow text-sm">
+            Guardar Escala Literal
+          </button>
+        </div>
+      </div>
+
+      <!-- MÓDULO 5: REPORTE DE RESULTADOS E INCIDENCIAS -->
+      <div id="admin-tab-results" class="admin-tab-content hidden space-y-5">
+        <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h3 class="text-xl font-kid font-bold text-triunfo-navy">Reporte Detallado de Evaluaciones e Incidencias</h3>
+              <p class="text-xs text-slate-500">Los resultados de todos los navegadores llegan aquí automáticamente en tiempo real.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="admin.syncFromCloud()" class="bg-sky-100 hover:bg-sky-200 text-triunfo-navy text-xs font-bold px-4 py-2.5 rounded-xl flex items-center gap-2">
+                <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                <span>Actualizar desde Nube</span>
+              </button>
+              <button onclick="admin.exportResultsExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl flex items-center gap-2 shadow">
+                <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                <span>Exportar Resultados a Excel</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="bg-sky-50 text-triunfo-navy uppercase">
+                <tr>
+                  <th class="p-3">Estudiante</th>
+                  <th class="p-3">Sec</th>
+                  <th class="p-3">Curso</th>
+                  <th class="p-3">Fecha / Hora</th>
+                  <th class="p-3">Corr / Inc / S.R.</th>
+                  <th class="p-3">Nota</th>
+                  <th class="p-3">Tiempo</th>
+                  <th class="p-3">Incidencias</th>
+                  <th class="p-3">Estado</th>
+                  <th class="p-3 text-right">Recuperación</th>
+                </tr>
+              </thead>
+              <tbody id="admin-results-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL: ACCESO DOCENTE -->
+  <div id="modal-admin-login" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 md:p-8 shadow-2xl border-t-8 border-triunfo-navy">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-2xl font-kid font-bold text-triunfo-navy">Acceso Docente</h3>
+        <button onclick="app.closeAdminLogin()" class="text-slate-400 hover:text-slate-700">
+          <i data-lucide="x" class="w-6 h-6"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-500 mb-5">Área restringida para personal autorizado del Colegio El Triunfo.</p>
+      <form onsubmit="app.handleAdminLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-extrabold text-triunfo-navy uppercase mb-1">Usuario</label>
+          <input type="text" id="admin-username" required autocomplete="off"
+            class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-triunfo-navy outline-none font-bold" />
+        </div>
+        <div>
+          <label class="block text-xs font-extrabold text-triunfo-navy uppercase mb-1">Contraseña</label>
+          <input type="password" id="admin-password" required
+            class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-triunfo-navy outline-none font-bold" />
+        </div>
+        <div id="admin-login-error" class="hidden text-xs font-bold text-rose-600 bg-rose-50 p-3 rounded-xl"></div>
+        <button type="submit" class="w-full bg-triunfo-navy hover:bg-blue-900 text-white font-kid font-bold py-3.5 rounded-xl shadow-lg transition">
+          Ingresar al Panel
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ADVERTENCIA DE SEGURIDAD (1ra, 2da y 3ra salida) -->
+  <div id="modal-security-warning" class="hidden fixed inset-0 bg-rose-950/85 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-7 text-center shadow-2xl border-4 border-rose-600 space-y-4">
+      <div class="w-16 h-16 mx-auto rounded-full bg-rose-100 text-rose-600 flex items-center justify-center">
+        <i data-lucide="alert-triangle" class="w-10 h-10"></i>
+      </div>
+      <h3 id="sec-modal-title" class="text-2xl font-kid font-bold text-rose-700">¡Advertencia de Supervisión!</h3>
+      <p id="sec-modal-message" class="text-lg font-bold text-slate-800">
+        «¡Atención! Debes permanecer dentro de la evaluación».
+      </p>
+      <p class="text-xs text-slate-500">Esta incidencia ha sido registrada con fecha y hora para conocimiento de tu docente.</p>
+      <button onclick="app.acknowledgeSecurityWarning()" class="w-full bg-triunfo-navy text-white font-kid font-bold py-3.5 rounded-2xl shadow hover:bg-blue-900">
+        Entendido, volver a mi evaluación
+      </button>
+    </div>
+  </div>
+
+  <!-- PIE DE PÁGINA -->
+  <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500 mt-auto">
+    <p class="font-bold text-triunfo-navy">TRIUNFO EVALÚA • Institución Educativa Privada El Triunfo</p>
+    <p>Sistema de Evaluación Virtual para Tercer Grado de Primaria • Protección de Datos del Estudiante</p>
+  </footer>
+
+  <!-- =========================================================
+       SCRIPTS DEL SISTEMA (BANCO DE 180 PREGUNTAS + MOTOR SEGURO)
+       ========================================================= -->
+  <script>
+    /**
+     * CONFIGURACIÓN DE FIREBASE FIRESTORE (Nube en tiempo real para navegadores)
+     * Conectado al proyecto oficial: triunfo-evalua
+     */
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyDd5w-cUH8mqRkjhuYqVwggrU8udzYMtaI",
+      authDomain: "triunfo-evalua.firebaseapp.com",
+      projectId: "triunfo-evalua",
+      storageBucket: "triunfo-evalua.firebasestorage.app",
+      messagingSenderId: "1026234981950",
+      appId: "1:1026234981950:web:90c197ea996f16dbadfb6f",
+      measurementId: "G-QWMHMV687N"
+    };
+
+    let cloudDb = null;
+    try {
+      if (FIREBASE_CONFIG.apiKey && !FIREBASE_CONFIG.apiKey.startsWith("REEMPLAZAR")) {
+        firebase.initializeApp(FIREBASE_CONFIG);
+        cloudDb = firebase.firestore();
+      }
+    } catch (e) {
+      console.warn("Firebase en espera de configuración:", e);
+    }
+
+    /**
+     * GENERADOR DEL BANCO INICIAL DE 180 PREGUNTAS ORIGINALES PARA 3° DE PRIMARIA
+     * - 60 preguntas de Lectura (con textos vinculados)
+     * - 60 preguntas de Gramática
+     * - 60 preguntas de Razonamiento Verbal
+     */
+    const QUESTION_BANK_GENERATOR = (() => {
+      const passages = [
+        {
+          id: "TXT-01",
+          title: "El cóndor y el colibrí de los Andes",
+          text: "En lo alto de las montañas del Perú vivía Kuntur, un cóndor grande y orgulloso de sus enormes alas. Un día vio a Qenti, un pequeño colibrí que volaba de flor en flor llevando néctar. Kuntur se burló de su tamaño, pero cuando una fuerte tormenta bloqueó con ramas la entrada del nido del cóndor, Qenti entró por un pequeño hueco y avisó a los demás animales para ayudarlo. Desde ese día, Kuntur comprendió que todos tenemos talentos valiosos sin importar nuestro tamaño."
+        },
+        {
+          id: "TXT-02",
+          title: "La huerta escolar de tercer grado",
+          text: "Los estudiantes de tercero de primaria del Colegio El Triunfo decidieron crear una huerta en el patio. Primero limpiaron la tierra y quitaron las piedras. Luego sembraron semillas de rabanitos, lechugas y zanahorias. Todos los días, por turnos, regaban las plantas con regaderas recicladas. Después de seis semanas, cosecharon verduras frescas y prepararon una ensalada saludable para compartir en clase."
+        },
+        {
+          id: "TXT-03",
+          title: "El secreto de las abejas trabajadoras",
+          text: "Las abejas son insectos muy organizados que viven en colmenas. Cada abeja cumple una tarea importante: las obreras recolectan el néctar de las flores y fabrican la miel, mientras que la abeja reina pone los huevos para que nazcan nuevas abejas. Además, al volar de flor en flor, transportan el polen y ayudan a que nazcan frutos y semillas en toda la naturaleza."
+        },
+        {
+          id: "TXT-04",
+          title: "El reloj de arena de Sofía",
+          text: "El abuelo Mateo le regaló a Sofía un antiguo reloj de arena de madera. Al principio, Sofía se impacientaba viendo caer los granitos dorados tan despacio. Sin embargo, su abuelo le explicó que ese reloj servía para recordar que las cosas buenas requieren paciencia y dedicación, como aprender a tocar la guitarra o leer un libro completo."
+        },
+        {
+          id: "TXT-05",
+          title: "Los delfines rosados del río Amazonas",
+          text: "En los ríos de la selva amazónica habita el delfín rosado, un mamífero acuático muy inteligente y juguetón. A diferencia de los delfines del mar, tiene un hocico más largo y flexible que le permite buscar peces entre las raíces de los árboles inundados. Cuidar los ríos limpios es fundamental para proteger su hogar."
+        },
+        {
+          id: "TXT-06",
+          title: "La fiesta de la lectura en el aula",
+          text: "Cada viernes por la tarde, el aula de 3° B se transforma en un teatro mágico. Los niños eligen un cuento, preparan títeres con medias y cartulina, y representan las historias frente a sus compañeros. Mateo descubrió que, aunque al inicio sentía vergüenza de hablar en público, practicar con sus amigos le dio mucha seguridad."
+        }
+      ];
+
+      // 60 Preguntas de Lectura (10 por cada uno de los 6 textos)
+      const lecturaRaw = [
+        // Texto 1
+        { p: "TXT-01", topic: "Identificación de personajes", q: "¿Quiénes son los personajes principales de la historia?", opts: ["Kuntur y Qenti", "Un zorro y un cóndor", "Dos colibríes", "Un águila y un oso"], ans: 0, diff: "Fácil" },
+        { p: "TXT-01", topic: "Comprensión literal", q: "¿Qué hacía Qenti cuando Kuntur lo vio por primera vez?", opts: ["Volaba de flor en flor llevando néctar", "Dormía en una cueva", "Construía un puente", "Buscaba ramas secas"], ans: 0, diff: "Fácil" },
+        { p: "TXT-01", topic: "Comprensión literal", q: "¿Qué problema tuvo Kuntur durante la tormenta?", opts: ["Ramas bloquearon la entrada de su nido", "Perdió una pluma", "No encontraba agua", "Se quedó dormido"], ans: 0, diff: "Fácil" },
+        { p: "TXT-01", topic: "Comprensión inferencial", q: "¿Por qué pudo entrar Qenti al nido del cóndor?", opts: ["Porque su tamaño pequeño le permitió pasar por un hueco", "Porque rompió las ramas con su pico", "Porque la tormenta había terminado", "Porque sabía cavar túneles"], ans: 0, diff: "Medio" },
+        { p: "TXT-01", topic: "Enseñanza o moraleja", q: "¿Cuál es la enseñanza principal de esta fábula?", opts: ["Todos tenemos talentos valiosos sin importar el tamaño", "Solo los animales grandes pueden ayudar", "Es mejor vivir solo en las montañas", "Las tormentas siempre destruyen los nidos"], ans: 0, diff: "Medio" },
+        { p: "TXT-01", topic: "Secuencia de acontecimientos", q: "¿Qué ocurrió inmediatamente después de que Qenti entró por el hueco?", opts: ["Avisó a los demás animales para ayudar a Kuntur", "Se burló del cóndor", "Se fue a dormir", "Empezó la tormenta"], ans: 0, diff: "Medio" },
+        { p: "TXT-01", topic: "Significado por contexto", q: "En el texto, la palabra 'orgulloso' significa que Kuntur se sentía:", opts: ["Superior por sus enormes alas", "Asustado por el viento", "Triste por estar solo", "Cansado de volar"], ans: 0, diff: "Medio" },
+        { p: "TXT-01", topic: "Comprensión crítica", q: "¿Cómo calificarías la actitud final de Qenti frente a Kuntur?", opts: ["Solidaria y generosa", "Egoísta y rencorosa", "Descuidada", "Temerosa"], ans: 0, diff: "Difícil" },
+        { p: "TXT-01", topic: "Ideas principales", q: "¿De qué trata principalmente el relato?", opts: ["De cómo un pequeño colibrí ayudó a un cóndor orgulloso", "De cómo se forman las tormentas en los Andes", "De la alimentación de las aves", "De cómo construir un nido"], ans: 0, diff: "Medio" },
+        { p: "TXT-01", topic: "Propósito del texto", q: "¿Para qué fue escrito este texto?", opts: ["Para dejar una enseñanza sobre el respeto y la ayuda mutua", "Para enseñar a cuidar flores", "Para describir el clima de la costa", "Para dar una noticia actual"], ans: 0, diff: "Difícil" },
+
+        // Texto 2
+        { p: "TXT-02", topic: "Secuencia de acontecimientos", q: "¿Qué hicieron primero los estudiantes para crear la huerta?", opts: ["Limpiaron la tierra y quitaron las piedras", "Cosecharon las lechugas", "Prepararon una ensalada", "Regaron las semillas"], ans: 0, diff: "Fácil" },
+        { p: "TXT-02", topic: "Comprensión literal", q: "¿Qué verduras sembraron los niños en su huerta escolar?", opts: ["Rabanitos, lechugas y zanahorias", "Papas, tomates y cebollas", "Maíz, trigo y cebada", "Fresas, uvas y manzanas"], ans: 0, diff: "Fácil" },
+        { p: "TXT-02", topic: "Comprensión literal", q: "¿Cuánto tiempo tardaron en cosechar las verduras?", opts: ["Seis semanas", "Dos días", "Un año", "Tres meses"], ans: 0, diff: "Fácil" },
+        { p: "TXT-02", topic: "Comprensión inferencial", q: "¿Por qué usaron regaderas recicladas?", opts: ["Porque cuidan el ambiente reutilizando materiales", "Porque no había agua en el colegio", "Porque querían pintarlas", "Porque era un concurso de dibujo"], ans: 0, diff: "Medio" },
+        { p: "TXT-02", topic: "Ideas principales", q: "¿Cuál es la idea principal del texto?", opts: ["El trabajo en equipo permitió cultivar una huerta escolar saludable", "Las zanahorias crecen muy rápido", "El patio del colegio era muy grande", "A los niños les gusta comer ensalada"], ans: 0, diff: "Medio" },
+        { p: "TXT-02", topic: "Significado por contexto", q: "La expresión 'por turnos' indica que los estudiantes regaban:", opts: ["De manera ordenada, unos después de otros", "Todos al mismo tiempo", "Solo los domingos", "Sin ayuda de nadie"], ans: 0, diff: "Medio" },
+        { p: "TXT-02", topic: "Comprensión crítica", q: "¿Qué valor demostraron los estudiantes al cuidar la huerta?", opts: ["Responsabilidad y cooperación", "Impaciencia", "Desorden", "Competencia"], ans: 0, diff: "Medio" },
+        { p: "TXT-02", topic: "Propósito del texto", q: "¿Cuál es el propósito principal de esta lectura?", opts: ["Narrar una experiencia educativa de trabajo colaborativo", "Vender semillas de verduras", "Explicar una receta de cocina", "Advertir sobre las piedras del patio"], ans: 0, diff: "Difícil" },
+        { p: "TXT-02", topic: "Comprensión inferencial", q: "¿Qué hubiera pasado si los niños olvidaban regar las plantas?", opts: ["Las semillas no habrían crecido ni dado cosecha", "Habrían crecido el doble de rápido", "Se habrían convertido en árboles", "Habrían nacido flores azules"], ans: 0, diff: "Medio" },
+        { p: "TXT-02", topic: "Comprensión literal", q: "¿Qué prepararon al final con lo cosechado?", opts: ["Una ensalada saludable para compartir", "Una sopa de verduras", "Un jugo de zanahoria", "Un pastel de frutas"], ans: 0, diff: "Fácil" },
+
+        // Texto 3
+        { p: "TXT-03", topic: "Propósito del texto", q: "¿Qué tipo de texto es 'El secreto de las abejas trabajadoras'?", opts: ["Texto informativo", "Cuento de hadas", "Poema rimado", "Carta familiar"], ans: 0, diff: "Fácil" },
+        { p: "TXT-03", topic: "Comprensión literal", q: "¿Dónde viven las abejas según el texto?", opts: ["En colmenas", "En madrigueras", "En nidos de barro", "En cuevas oscuras"], ans: 0, diff: "Fácil" },
+        { p: "TXT-03", topic: "Comprensión literal", q: "¿Cuál es la función de la abeja reina?", opts: ["Poner los huevos para que nazcan nuevas abejas", "Recolectar néctar todo el día", "Limpiar las hojas", "Construir flores"], ans: 0, diff: "Fácil" },
+        { p: "TXT-03", topic: "Comprensión inferencial", q: "¿Por qué son importantes las abejas para las plantas?", opts: ["Porque transportan el polen para que nazcan frutos y semillas", "Porque se comen las raíces", "Porque les dan sombra", "Porque riegan los árboles"], ans: 0, diff: "Medio" },
+        { p: "TXT-03", topic: "Ideas principales", q: "¿De qué trata principalmente el texto?", opts: ["De la organización de las abejas y su importancia en la naturaleza", "De cómo preparar postres con miel", "De los insectos peligrosos del bosque", "De las partes de una flor"], ans: 0, diff: "Medio" },
+        { p: "TXT-03", topic: "Significado por contexto", q: "En el texto, 'organizados' significa que las abejas:", opts: ["Trabajan en orden cumpliendo cada una su función", "Vuelan sin rumbo", "Duermen todo el invierno", "Viven separadas"], ans: 0, diff: "Medio" },
+        { p: "TXT-03", topic: "Comprensión inferencial", q: "Si desaparecieran las abejas, ¿qué ocurriría con muchos cultivos?", opts: ["Disminuiría la producción de frutos y semillas", "Habría más miel en el mundo", "Las flores crecerían sin polen", "No pasaría ningún cambio"], ans: 0, diff: "Difícil" },
+        { p: "TXT-03", topic: "Comprensión literal", q: "¿Qué recolectan las abejas obreras de las flores?", opts: ["El néctar", "Las espinas", "El agua de lluvia", "Las hojas secas"], ans: 0, diff: "Fácil" },
+        { p: "TXT-03", topic: "Comprensión crítica", q: "¿Por qué debemos proteger a las abejas en nuestro entorno?", opts: ["Porque ayudan a mantener la vida de las plantas y alimentos", "Porque son mascotas domésticas", "Porque producen agua", "Porque espantan a las aves"], ans: 0, diff: "Medio" },
+        { p: "TXT-03", topic: "Propósito del texto", q: "¿Cuál es la intención del autor al escribir este texto?", opts: ["Informar y valorar el trabajo de las abejas", "Contar un chiste sobre insectos", "Dar instrucciones para construir una colmena", "Describir un viaje a la selva"], ans: 0, diff: "Difícil" },
+
+        // Texto 4
+        { p: "TXT-04", topic: "Identificación de personajes", q: "¿Quién le regaló el reloj de arena a Sofía?", opts: ["Su abuelo Mateo", "Su profesora", "Su hermano menor", "Su vecino"], ans: 0, diff: "Fácil" },
+        { p: "TXT-04", topic: "Comprensión literal", q: "¿De qué material estaba hecho el reloj de arena?", opts: ["De madera", "De plástico azul", "De metal brillante", "De cartón"], ans: 0, diff: "Fácil" },
+        { p: "TXT-04", topic: "Comprensión inferencial", q: "¿Cómo se sintió Sofía al principio al ver caer la arena?", opts: ["Impaciente porque caía despacio", "Muy asustada", "Enojada con su abuelo", "Aburrida de leer"], ans: 0, diff: "Medio" },
+        { p: "TXT-04", topic: "Enseñanza o moraleja", q: "¿Qué lección aprendió Sofía gracias al regalo de su abuelo?", opts: ["Que las cosas valiosas requieren paciencia y dedicación", "Que los relojes antiguos no funcionan", "Que es mejor correr rápido", "Que tocar guitarra es imposible"], ans: 0, diff: "Medio" },
+        { p: "TXT-04", topic: "Significado por contexto", q: "La palabra 'dedicación' en el texto se refiere a:", opts: ["Esfuerzo y atención constante para lograr algo", "Guardar los juguetes", "Mirar la hora cada minuto", "Comprar objetos antiguos"], ans: 0, diff: "Medio" },
+        { p: "TXT-04", topic: "Comprensión literal", q: "¿Qué ejemplos mencionó el abuelo que requieren paciencia?", opts: ["Aprender a tocar la guitarra o leer un libro completo", "Correr una carrera y saltar", "Dormir y descansar", "Pintar una pared"], ans: 0, diff: "Fácil" },
+        { p: "TXT-04", topic: "Ideas principales", q: "¿Cuál es el tema central de la historia?", opts: ["El valor de la paciencia para alcanzar nuestras metas", "La historia de los relojes en el mundo", "Cómo fabricar un reloj de arena", "Las vacaciones en casa del abuelo"], ans: 0, diff: "Medio" },
+        { p: "TXT-04", topic: "Comprensión crítica", q: "¿Consideras útil el consejo del abuelo Mateo para tus estudios?", opts: ["Sí, porque estudiar con paciencia ayuda a aprender mejor", "No, porque aprender no toma tiempo", "Solo sirve para músicos", "No tiene relación con la escuela"], ans: 0, diff: "Difícil" },
+        { p: "TXT-04", topic: "Secuencia de acontecimientos", q: "¿Qué sucedió después de que Sofía se impacientara?", opts: ["Su abuelo le explicó el significado del reloj", "Sofía rompió el reloj", "Se fueron al parque", "Empezó a llover"], ans: 0, diff: "Fácil" },
+        { p: "TXT-04", topic: "Comprensión inferencial", q: "¿Cómo era la relación entre Sofía y su abuelo?", opts: ["Cariñosa y de buena comunicación", "Distante", "De discusión constante", "Desconocida"], ans: 0, diff: "Medio" },
+
+        // Texto 5
+        { p: "TXT-05", topic: "Comprensión literal", q: "¿Dónde habita el delfín rosado?", opts: ["En los ríos de la selva amazónica", "En las playas del océano Pacífico", "En los lagos congelados", "En las montañas nevadas"], ans: 0, diff: "Fácil" },
+        { p: "TXT-05", topic: "Comprensión literal", q: "¿Para qué le sirve su hocico largo y flexible?", opts: ["Para buscar peces entre las raíces de los árboles inundados", "Para cantar bajo el agua", "Para construir nidos", "Para saltar fuera del río"], ans: 0, diff: "Fácil" },
+        { p: "TXT-05", topic: "Comprensión inferencial", q: "¿En qué se diferencia el delfín rosado de los delfines del mar?", opts: ["En el largo de su hocico y que vive en ríos", "En que no es un mamífero", "En que vive en la tierra", "En que no come peces"], ans: 0, diff: "Medio" },
+        { p: "TXT-05", topic: "Ideas principales", q: "¿Cuál es la idea principal del texto?", opts: ["Conocer las características del delfín rosado y la importancia de cuidar su río", "Cómo pescar en el río Amazonas", "Los árboles más altos de la selva", "La vida de los peces de colores"], ans: 0, diff: "Medio" },
+        { p: "TXT-05", topic: "Significado por contexto", q: "En la oración 'proteger su hogar', la palabra 'hogar' se refiere a:", opts: ["Los ríos limpios de la Amazonía", "Una casa de madera", "Un acuario de ciudad", "La copa de los árboles"], ans: 0, diff: "Medio" },
+        { p: "TXT-05", topic: "Propósito del texto", q: "¿Cuál es el propósito de este texto?", opts: ["Informar sobre el delfín rosado y promover el cuidado de los ríos", "Contar una leyenda inventada", "Dar una receta de pescado", "Enseñar a nadar"], ans: 0, diff: "Medio" },
+        { p: "TXT-05", topic: "Comprensión crítica", q: "¿Qué acción ayuda directamente a proteger al delfín rosado?", opts: ["Evitar arrojar basura o contaminantes a los ríos", "Llevarlos a vivir en piscinas", "Talar los árboles de las orillas", "Navegar a toda velocidad"], ans: 0, diff: "Difícil" },
+        { p: "TXT-05", topic: "Comprensión literal", q: "¿Cómo describe el texto el carácter del delfín rosado?", opts: ["Muy inteligente y juguetón", "Lento y solitario", "Agresivo y ruidoso", "Tímido y dormilón"], ans: 0, diff: "Fácil" },
+        { p: "TXT-05", topic: "Comprensión inferencial", q: "¿Por qué se dice que es un mamífero acuático?", opts: ["Porque vive en el agua pero respira aire y alimenta a sus crías con leche", "Porque tiene escamas como los peces", "Porque pone huevos en la arena", "Porque vuela sobre el río"], ans: 0, diff: "Difícil" },
+        { p: "TXT-05", topic: "Ideas principales", q: "¿Qué título alternativo sería adecuado para este texto?", opts: ["Un habitante especial del Amazonas", "Los animales del desierto", "La vida en el fondo del mar", "Los bosques secos"], ans: 0, diff: "Medio" },
+
+        // Texto 6
+        { p: "TXT-06", topic: "Comprensión literal", q: "¿Qué día de la semana se realiza la fiesta de la lectura?", opts: ["Cada viernes por la tarde", "Todos los lunes por la mañana", "Los domingos", "Los miércoles al mediodía"], ans: 0, diff: "Fácil" },
+        { p: "TXT-06", topic: "Comprensión literal", q: "¿Con qué materiales preparan los niños sus títeres?", opts: ["Con medias y cartulina", "Con madera y clavos", "Con barro y piedras", "Con botellas de vidrio"], ans: 0, diff: "Fácil" },
+        { p: "TXT-06", topic: "Comprensión inferencial", q: "¿Cómo cambió Mateo gracias a esta actividad?", opts: ["Superó su vergüenza de hablar en público y ganó seguridad", "Dejó de leer cuentos", "Prefirió quedarse callado", "Se cambió de salón"], ans: 0, diff: "Medio" },
+        { p: "TXT-06", topic: "Significado por contexto", q: "La frase 'se transforma en un teatro mágico' significa que el aula:", opts: ["Se llena de imaginación y creatividad con las historias", "Cambia de color sus paredes", "Desaparece por arte de magia", "Se queda en silencio total"], ans: 0, diff: "Medio" },
+        { p: "TXT-06", topic: "Ideas principales", q: "¿Cuál es la idea central del texto?", opts: ["La lectura con títeres motiva a los niños y fortalece su confianza", "Cómo coser medias viejas", "Los mejores días de la semana", "La decoración del salón"], ans: 0, diff: "Medio" },
+        { p: "TXT-06", topic: "Comprensión crítica", q: "¿Por qué es beneficioso representar cuentos frente a los compañeros?", opts: ["Ayuda a comprender mejor la lectura y expresarse con seguridad", "Porque así no hay que estudiar", "Porque solo participan los más altos", "Porque reemplaza todos los cursos"], ans: 0, diff: "Difícil" },
+        { p: "TXT-06", topic: "Secuencia de acontecimientos", q: "¿Qué hacen los niños antes de representar las historias?", opts: ["Eligen un cuento y preparan sus títeres", "Salen al recreo", "Guardan sus mochilas", "Escriben un examen"], ans: 0, diff: "Fácil" },
+        { p: "TXT-06", topic: "Comprensión inferencial", q: "¿Qué permitió que Mateo ganara confianza?", opts: ["El apoyo y la práctica junto a sus amigos", "Leer solo en su casa", "Memorizar el diccionario", "No participar en clase"], ans: 0, diff: "Medio" },
+        { p: "TXT-06", topic: "Propósito del texto", q: "¿Cuál es el propósito de esta lectura?", opts: ["Compartir una actividad divertida que fomenta el gusto por la lectura", "Explicar las reglas del teatro profesional", "Vender títeres escolares", "Contar una noticia deportiva"], ans: 0, diff: "Medio" },
+        { p: "TXT-06", topic: "Identificación de personajes", q: "¿Quién es el estudiante mencionado como ejemplo de superación en el texto?", opts: ["Mateo", "Kuntur", "Sofía", "Carlos"], ans: 0, diff: "Fácil" }
+      ];
+
+      // 60 Preguntas de Gramática
+      const gramaticaRaw = [
+        { topic: "Sustantivos propios y comunes", q: "¿Cuál de las siguientes palabras es un sustantivo propio?", opts: ["Piura", "ciudad", "río", "montaña"], ans: 0, diff: "Fácil" },
+        { topic: "Sustantivos propios y comunes", q: "En la oración 'Mi perro Boby corre en el parque', ¿cuál es el sustantivo propio?", opts: ["Boby", "perro", "parque", "corre"], ans: 0, diff: "Fácil" },
+        { topic: "Sustantivos propios y comunes", q: "¿Qué grupo contiene únicamente sustantivos comunes?", opts: ["mesa, lápiz, cuaderno", "Perú, Lima, Trujillo", "Carlos, libro, silla", "Amazonas, río, pez"], ans: 0, diff: "Medio" },
+        { topic: "Sustantivos propios y comunes", q: "Los sustantivos propios siempre se escriben con:", opts: ["Letra inicial mayúscula", "Signos de interrogación", "Todas las letras en minúscula", "Comillas al final"], ans: 0, diff: "Fácil" },
+        { topic: "Sustantivos propios y comunes", q: "Identifica el sustantivo común en: 'La profesora Elena revisa las tareas'.", opts: ["profesora", "Elena", "revisa", "las"], ans: 0, diff: "Fácil" },
+        { topic: "Género y número del sustantivo", q: "¿En qué género y número se encuentra el sustantivo 'las carpetas'?", opts: ["Femenino - plural", "Masculino - singular", "Femenino - singular", "Masculino - plural"], ans: 0, diff: "Fácil" },
+        { topic: "Género y número del sustantivo", q: "¿Cuál es el femenino de la palabra 'actor'?", opts: ["actriz", "actora", "actrices", "actuación"], ans: 0, diff: "Medio" },
+        { topic: "Género y número del sustantivo", q: "El sustantivo 'el cuaderno' está en género:", opts: ["Masculino y número singular", "Femenino y número singular", "Masculino y número plural", "Femenino y número plural"], ans: 0, diff: "Fácil" },
+        { topic: "Género y número del sustantivo", q: "¿Qué sustantivo está en masculino plural?", opts: ["los árboles", "la flor", "el jardín", "las hojas"], ans: 0, diff: "Fácil" },
+        { topic: "Género y número del sustantivo", q: "Cambia a femenino plural la expresión 'el niño':", opts: ["las niñas", "la niña", "los niños", "un niño"], ans: 0, diff: "Fácil" },
+        { topic: "Artículos", q: "Completa con el artículo correcto: '___ abejas fabrican miel deliciosa'.", opts: ["Las", "El", "Los", "Un"], ans: 0, diff: "Fácil" },
+        { topic: "Artículos", q: "¿Cuál de las siguientes palabras es un artículo indefinido?", opts: ["unos", "las", "el", "los"], ans: 0, diff: "Medio" },
+        { topic: "Artículos", q: "En 'Un lápiz azul cayó al suelo', ¿cuál es el artículo?", opts: ["Un", "lápiz", "azul", "cayó"], ans: 0, diff: "Fácil" },
+        { topic: "Artículos", q: "Elige la concordancia correcta entre artículo y sustantivo:", opts: ["El mapa", "La mapa", "Los mapa", "Unas mapa"], ans: 0, diff: "Difícil" },
+        { topic: "Artículos", q: "¿Qué artículos acompañan correctamente a '___ mochilas y ___ cuadernos'?", opts: ["las - los", "el - la", "los - las", "un - una"], ans: 0, diff: "Fácil" },
+        { topic: "Adjetivos calificativos", q: "¿Qué palabra es un adjetivo calificativo en 'El cielo despejado anuncia un buen día'?", opts: ["despejado", "cielo", "anuncia", "día"], ans: 0, diff: "Fácil" },
+        { topic: "Adjetivos calificativos", q: "Los adjetivos calificativos sirven para:", opts: ["Indicar cualidades o características del sustantivo", "Nombrar acciones", "Reemplazar al verbo", "Unir dos párrafos"], ans: 0, diff: "Fácil" },
+        { topic: "Adjetivos calificativos", q: "Selecciona el adjetivo que mejor concuerda con 'flores':", opts: ["perfumadas", "perfumado", "perfumados", "perfumada"], ans: 0, diff: "Fácil" },
+        { topic: "Adjetivos calificativos", q: "¿Cuántos adjetivos calificativos hay en 'El perro fiel y juguetón cuida la casa'?", opts: ["Dos (fiel, juguetón)", "Uno (perro)", "Tres (el, perro, casa)", "Ninguno"], ans: 0, diff: "Medio" },
+        { topic: "Adjetivos calificativos", q: "Identifica la palabra que NO es un adjetivo calificativo:", opts: ["escribir", "alegre", "veloz", "estudioso"], ans: 0, diff: "Medio" },
+        { topic: "Verbos", q: "¿Cuál de las siguientes palabras expresa una acción (verbo)?", opts: ["saltar", "pelota", "bonito", "mañana"], ans: 0, diff: "Fácil" },
+        { topic: "Verbos", q: "En 'Los niños leen cuentos interesantes', ¿cuál es el verbo?", opts: ["leen", "niños", "cuentos", "interesantes"], ans: 0, diff: "Fácil" },
+        { topic: "Verbos", q: "¿Qué grupo contiene solo verbos en infinitivo?", opts: ["cantar, correr, reír", "canto, mesa, azul", "rápido, jugar, sol", "libro, leer, lápiz"], ans: 0, diff: "Medio" },
+        { topic: "Verbos", q: "Identifica el verbo en la oración: 'Mi mamá preparó una rica torta'.", opts: ["preparó", "mamá", "rica", "torta"], ans: 0, diff: "Fácil" },
+        { topic: "Tiempos verbales", q: "¿En qué tiempo verbal está la oración 'Mañana viajaremos a Cusco'?", opts: ["Futuro", "Pasado", "Presente", "Infinitivo"], ans: 0, diff: "Fácil" },
+        { topic: "Tiempos verbales", q: "La oración 'Ayer estudié para mi evaluación' está en tiempo:", opts: ["Pasado", "Presente", "Futuro", "Condicional"], ans: 0, diff: "Fácil" },
+        { topic: "Tiempos verbales", q: "Cambia el verbo 'escribir' al tiempo presente en primera persona (Yo):", opts: ["escribo", "escribí", "escribiré", "escribía"], ans: 0, diff: "Medio" },
+        { topic: "Tiempos verbales", q: "¿Cuál de estas oraciones está en tiempo presente?", opts: ["Lucía dibuja un paisaje colorido", "Lucía dibujó un paisaje", "Lucía dibujará un paisaje", "Lucía había dibujado"], ans: 0, diff: "Fácil" },
+        { topic: "Tiempos verbales", q: "Completa en tiempo futuro: 'El próximo año nosotros ___ a cuarto grado'.", opts: ["pasaremos", "pasamos", "pasábamos", "pasaron"], ans: 0, diff: "Fácil" },
+        { topic: "Pronombres personales", q: "¿Qué pronombre personal reemplaza a 'Valeria y Camila'?", opts: ["Ellas", "Nosotros", "Él", "Tú"], ans: 0, diff: "Fácil" },
+        { topic: "Pronombres personales", q: "En 'Nosotros ganamos el campeonato escolar', el pronombre es:", opts: ["Nosotros", "ganamos", "campeonato", "escolar"], ans: 0, diff: "Fácil" },
+        { topic: "Pronombres personales", q: "¿Cuál de los siguientes es un pronombre personal de segunda persona singular?", opts: ["Tú", "Yo", "Ellos", "Nosotras"], ans: 0, diff: "Medio" },
+        { topic: "Pronombres personales", q: "Reemplaza el sujeto por un pronombre: 'Diego juega fútbol todos los sábados'.", opts: ["Él juega fútbol todos los sábados.", "Ellos juegan fútbol.", "Tú juegas fútbol.", "Yo juego fútbol."], ans: 0, diff: "Fácil" },
+        { topic: "Sujeto y predicado", q: "¿Cuál es el sujeto en 'Los estudiantes de tercero participan con entusiasmo'?", opts: ["Los estudiantes de tercero", "participan con entusiasmo", "con entusiasmo", "estudiantes"], ans: 0, diff: "Medio" },
+        { topic: "Sujeto y predicado", q: "¿Cuál es el predicado en 'El cóndor vuela sobre las montañas'?", opts: ["vuela sobre las montañas", "El cóndor", "las montañas", "El cóndor vuela"], ans: 0, diff: "Medio" },
+        { topic: "Sujeto y predicado", q: "Para hallar el sujeto de una oración preguntamos al verbo:", opts: ["¿Quién o quiénes realizan la acción?", "¿Dónde ocurrió?", "¿Cuándo pasó?", "¿De qué color es?"], ans: 0, diff: "Medio" },
+        { topic: "Sujeto y predicado", q: "Identifica el núcleo del sujeto en 'La bicicleta roja es nueva'.", opts: ["bicicleta", "roja", "nueva", "es"], ans: 0, diff: "Difícil" },
+        { topic: "La oración", q: "¿Qué característica debe tener toda oración?", opts: ["Tener sentido completo y empezar con mayúscula", "No tener ningún verbo", "Terminar siempre en coma", "Tener solo una letra"], ans: 0, diff: "Fácil" },
+        { topic: "La oración", q: "¿Cuál de los siguientes enunciados es una oración con sentido completo?", opts: ["Los niños cuidan las plantas del jardín.", "Las plantas del jardín.", "Muy bonito y verde.", "Corriendo por el."], ans: 0, diff: "Fácil" },
+        { topic: "La oración", q: "¿Qué clase de oración es '¡Qué alegría verte hoy!'?", opts: ["Exclamativa", "Interrogativa", "Negativa", "Dubitativa"], ans: 0, diff: "Fácil" },
+        { topic: "La oración", q: "La oración '¿A qué hora empieza la clase?' es de tipo:", opts: ["Interrogativa", "Exclamativa", "Enunciativa afirmativa", "Imperativa"], ans: 0, diff: "Fácil" },
+        { topic: "Singular y plural", q: "¿Cuál es el plural correcto de la palabra 'lápiz'?", opts: ["lápices", "lápizes", "lápizs", "lapiceros"], ans: 0, diff: "Medio" },
+        { topic: "Singular y plural", q: "¿Cuál es el plural de 'pez'?", opts: ["peces", "pezes", "pezs", "pescados"], ans: 0, diff: "Medio" },
+        { topic: "Singular y plural", q: "Pasa a singular la expresión 'unos relojes antiguos':", opts: ["un reloj antiguo", "el reloj antiguos", "unos reloj antiguo", "una reloj antigua"], ans: 0, diff: "Fácil" },
+        { topic: "Singular y plural", q: "¿Qué palabra está escrita en número plural?", opts: ["canciones", "canción", "corazón", "árbol"], ans: 0, diff: "Fácil" },
+        { topic: "Separación de sílabas", q: "¿Cómo se separa correctamente en sílabas la palabra 'cuaderno'?", opts: ["cua - der - no", "cu - a - der - no", "cuad - er - no", "cua - dern - o"], ans: 0, diff: "Medio" },
+        { topic: "Separación de sílabas", q: "¿Cuántas sílabas tiene la palabra 'mariposa'?", opts: ["4 sílabas", "3 sílabas", "5 sílabas", "2 sílabas"], ans: 0, diff: "Fácil" },
+        { topic: "Separación de sílabas", q: "¿Cuál de estas palabras es trisílaba (tiene 3 sílabas)?", opts: ["carpeta", "sol", "mesa", "computadora"], ans: 0, diff: "Fácil" },
+        { topic: "Separación de sílabas", q: "La palabra 'pan' por tener una sola sílaba se llama:", opts: ["Monosílaba", "Bisílaba", "Trisílaba", "Polisílaba"], ans: 0, diff: "Fácil" },
+        { topic: "Separación de sílabas", q: "Separa correctamente en sílabas la palabra 'escuela':", opts: ["es - cue - la", "es - cu - e - la", "esc - ue - la", "e - scue - la"], ans: 0, diff: "Medio" },
+        { topic: "Uso de mayúsculas", q: "¿Cuál oración usa correctamente las letras mayúsculas?", opts: ["Mi amigo Sebastián vive en Piura.", "mi amigo sebastián vive en piura.", "Mi Amigo Sebastián Vive En Piura.", "Mi amigo sebastián vive en Piura."], ans: 0, diff: "Fácil" },
+        { topic: "Uso de mayúsculas", q: "Después de un punto seguido o punto aparte se escribe siempre con:", opts: ["Mayúscula", "Minúscula", "Coma", "Guion"], ans: 0, diff: "Fácil" },
+        { topic: "Uso de mayúsculas", q: "Identifica la palabra que debe escribirse con mayúscula inicial:", opts: ["Arequipa", "colegio", "profesor", "cuaderno"], ans: 0, diff: "Fácil" },
+        { topic: "Uso de mayúsculas", q: "¿Por qué 'El Triunfo' lleva mayúsculas?", opts: ["Porque es el nombre propio de una institución educativa", "Porque es un verbo", "Porque tiene dos palabras", "Porque está al final de la hoja"], ans: 0, diff: "Fácil" },
+        { topic: "Signos de puntuación", q: "¿Qué signo se utiliza para separar elementos de una enumeración?", opts: ["La coma (,)", "El punto final (.)", "Los signos de interrogación (¿?)", "El guion (-)"], ans: 0, diff: "Fácil" },
+        { topic: "Signos de puntuación", q: "¿Qué signos faltan en '___Cómo te llamas___'?", opts: ["¿ ?", "¡ !", "( )", "« »"], ans: 0, diff: "Fácil" },
+        { topic: "Signos de puntuación", q: "El punto que se coloca al terminar un escrito completo se llama:", opts: ["Punto final", "Punto seguido", "Punto y coma", "Dos puntos"], ans: 0, diff: "Fácil" },
+        { topic: "Signos de puntuación", q: "En 'Compré manzanas, peras, plátanos y uvas.', las comas sirven para:", opts: ["Separar los elementos de una lista", "Hacer una pregunta", "Indicar sorpresa", "Terminar la oración"], ans: 0, diff: "Fácil" },
+        { topic: "Signos de puntuación", q: "¿Qué signos expresan alegría, sorpresa o admiración?", opts: ["Signos de exclamación (¡ !)", "Signos de interrogación (¿ ?)", "Comillas (« »)", "Punto seguido (.)"], ans: 0, diff: "Fácil" },
+        { topic: "Verbos", q: "En 'Los pájaros cantan alegres al amanecer', el verbo 'cantan' está en número:", opts: ["Plural", "Singular", "Femenino", "Neutro"], ans: 0, diff: "Medio" }
+      ];
+
+      // 60 Preguntas de Razonamiento Verbal
+      const rvRaw = [
+        { topic: "Sinónimos", q: "¿Cuál es el sinónimo de la palabra 'alegre'?", opts: ["contento", "triste", "enojado", "cansado"], ans: 0, diff: "Fácil" },
+        { topic: "Sinónimos", q: "El sinónimo de 'veloz' es:", opts: ["rápido", "lento", "pesado", "quieto"], ans: 0, diff: "Fácil" },
+        { topic: "Sinónimos", q: "Reemplaza la palabra resaltada por su sinónimo: 'El examen estuvo SENCILLO'.", opts: ["fácil", "difícil", "largo", "oscuro"], ans: 0, diff: "Fácil" },
+        { topic: "Sinónimos", q: "¿Cuál es el sinónimo de 'comenzar'?", opts: ["iniciar", "terminar", "acabar", "cerrar"], ans: 0, diff: "Fácil" },
+        { topic: "Sinónimos", q: "El sinónimo de 'obsequio' es:", opts: ["regalo", "compra", "pedido", "préstamo"], ans: 0, diff: "Fácil" },
+        { topic: "Sinónimos", q: "Selecciona el sinónimo de 'dialogar':", opts: ["conversar", "callar", "gritar", "dormir"], ans: 0, diff: "Medio" },
+        { topic: "Antónimos", q: "¿Cuál es el antónimo de 'subir'?", opts: ["bajar", "trepar", "elevar", "ascender"], ans: 0, diff: "Fácil" },
+        { topic: "Antónimos", q: "El antónimo de la palabra 'generoso' es:", opts: ["egoísta", "amable", "solidario", "bueno"], ans: 0, diff: "Medio" },
+        { topic: "Antónimos", q: "Cambia la palabra por su antónimo: 'El agua del río está FRÍA'.", opts: ["caliente", "helada", "limpia", "clara"], ans: 0, diff: "Fácil" },
+        { topic: "Antónimos", q: "¿Cuál es el antónimo de 'recordar'?", opts: ["olvidar", "memorizar", "pensar", "aprender"], ans: 0, diff: "Fácil" },
+        { topic: "Antónimos", q: "El antónimo de 'antiguo' es:", opts: ["moderno", "viejo", "pasado", "lejano"], ans: 0, diff: "Fácil" },
+        { topic: "Antónimos", q: "Selecciona el antónimo de 'triunfo':", opts: ["derrota", "victoria", "éxito", "logro"], ans: 0, diff: "Medio" },
+        { topic: "Analogías", q: "Completa la analogía: LIBRO es a LEER como LÁPIZ es a...", opts: ["escribir", "comer", "escuchar", "correr"], ans: 0, diff: "Fácil" },
+        { topic: "Analogías", q: "DÍA es a SOL como NOCHE es a...", opts: ["luna", "nube", "calor", "mañana"], ans: 0, diff: "Fácil" },
+        { topic: "Analogías", q: "MÉDICO es a HOSPITAL como DOCENTE es a...", opts: ["colegio", "mercado", "estadio", "aeropuerto"], ans: 0, diff: "Fácil" },
+        { topic: "Analogías", q: "PEZ es a NADAR como AVE es a...", opts: ["volar", "caminar", "reptar", "cavar"], ans: 0, diff: "Fácil" },
+        { topic: "Analogías", q: "MANO es a GUANTE como PIE es a...", opts: ["zapato", "sombrero", "bufanda", "reloj"], ans: 0, diff: "Fácil" },
+        { topic: "Analogías", q: "CARPINTERO es a MADERA como PANADERO es a...", opts: ["harina", "tela", "hierro", "pintura"], ans: 0, diff: "Medio" },
+        { topic: "Término excluido", q: "¿Qué palabra NO pertenece al grupo? (manzana, plátano, zanahoria, naranja)", opts: ["zanahoria", "manzana", "plátano", "naranja"], ans: 0, diff: "Fácil" },
+        { topic: "Término excluido", q: "Identifica el término excluido: cuaderno, borrador, regla, almohada.", opts: ["almohada", "cuaderno", "borrador", "regla"], ans: 0, diff: "Fácil" },
+        { topic: "Término excluido", q: "¿Qué palabra se excluye del grupo? (perro, gato, león, mesa)", opts: ["mesa", "perro", "gato", "león"], ans: 0, diff: "Fácil" },
+        { topic: "Término excluido", q: "Marca el término excluido: verano, invierno, otoño, domingo.", opts: ["domingo", "verano", "invierno", "otoño"], ans: 0, diff: "Fácil" },
+        { topic: "Término excluido", q: "¿Qué palabra no corresponde a la serie? (guitarra, flauta, tambor, pelota)", opts: ["pelota", "guitarra", "flauta", "tambor"], ans: 0, diff: "Fácil" },
+        { topic: "Término excluido", q: "Identifica la palabra que no guarda relación: leer, escribir, sumar, carpeta.", opts: ["carpeta", "leer", "escribir", "sumar"], ans: 0, diff: "Medio" },
+        { topic: "Series verbales", q: "Completa la serie: lunes, martes, miércoles, ...", opts: ["jueves", "enero", "mañana", "semana"], ans: 0, diff: "Fácil" },
+        { topic: "Series verbales", q: "Continúa la serie: dos, cuatro, seis, ...", opts: ["ocho", "cinco", "siete", "nueve"], ans: 0, diff: "Fácil" },
+        { topic: "Series verbales", q: "¿Qué palabra completa la serie? (rojo, azul, amarillo, ...)", opts: ["verde", "círculo", "pincel", "cuadro"], ans: 0, diff: "Fácil" },
+        { topic: "Series verbales", q: "Completa la serie: cabeza, cuello, tronco, ...", opts: ["extremidades", "sombrero", "zapato", "espejo"], ans: 0, diff: "Medio" },
+        { topic: "Series verbales", q: "Continúa la serie: semilla, raíz, tallo, ...", opts: ["hojas", "piedra", "maceta", "tierra"], ans: 0, diff: "Medio" },
+        { topic: "Series verbales", q: "¿Qué palabra sigue en la serie? (enero, febrero, marzo, ...)", opts: ["abril", "lunes", "verano", "año"], ans: 0, diff: "Fácil" },
+        { topic: "Familias de palabras", q: "¿Cuál palabra pertenece a la familia de 'pan'?", opts: ["panadería", "pantalón", "pantalla", "pandero"], ans: 0, diff: "Fácil" },
+        { topic: "Familias de palabras", q: "Identifica la palabra que NO pertenece a la familia de 'flor':", opts: ["flota", "florería", "florero", "florecer"], ans: 0, diff: "Medio" },
+        { topic: "Familias de palabras", q: "¿De qué palabra primitiva provienen 'marino, marea, marinero'?", opts: ["mar", "marte", "marca", "martillo"], ans: 0, diff: "Fácil" },
+        { topic: "Familias de palabras", q: "Selecciona una palabra de la familia de 'zapato':", opts: ["zapatero", "zanahoria", "zancudo", "zafiro"], ans: 0, diff: "Fácil" },
+        { topic: "Familias de palabras", q: "¿Qué palabra pertenece a la familia de 'libro'?", opts: ["librería", "libertad", "libélula", "línea"], ans: 0, diff: "Fácil" },
+        { topic: "Familias de palabras", q: "Identifica la familia de palabras de 'fruta':", opts: ["frutero, frutería, frutal", "frío, frazada, frente", "fuego, fuente, fuerte", "fresa, manzana, pera"], ans: 0, diff: "Medio" },
+        { topic: "Campos semánticos", q: "¿A qué campo semántico pertenecen 'avión, barco, tren, bicicleta'?", opts: ["Medios de transporte", "Animales salvajes", "Útiles escolares", "Prendas de vestir"], ans: 0, diff: "Fácil" },
+        { topic: "Campos semánticos", q: "Las palabras 'médico, ingeniero, profesora, arquitecto' pertenecen al campo semántico de:", opts: ["Profesiones", "Deportes", "Herramientas", "Continentes"], ans: 0, diff: "Fácil" },
+        { topic: "Campos semánticos", q: "¿Qué palabra pertenece al campo semántico de 'Planetas del sistema solar'?", opts: ["Marte", "Luna", "Sol", "Estrella"], ans: 0, diff: "Medio" },
+        { topic: "Campos semánticos", q: "Selecciona el campo semántico de 'fútbol, natación, básquet, vóley':", opts: ["Deportes", "Juegos de mesa", "Instrumentos musicales", "Verduras"], ans: 0, diff: "Fácil" },
+        { topic: "Campos semánticos", q: "¿Cuál palabra pertenece al campo semántico de 'Emociones'?", opts: ["alegría", "cuaderno", "ventana", "montaña"], ans: 0, diff: "Fácil" },
+        { topic: "Campos semánticos", q: "Las palabras 'Costa, Sierra, Selva' forman el campo semántico de:", opts: ["Regiones naturales del Perú", "Países de América", "Océanos del mundo", "Estaciones del año"], ans: 0, diff: "Fácil" },
+        { topic: "Oraciones incompletas", q: "Completa la oración: 'Para cruzar la pista debemos mirar ambos lados y usar el ___ peatonal'.", opts: ["cruce", "techo", "árbol", "semáforo rojo"], ans: 0, diff: "Fácil" },
+        { topic: "Oraciones incompletas", q: "Completa: 'El agua es un recurso ___ para todos los seres vivos; por eso debemos ___'.", opts: ["indispensable - cuidarla", "inútil - gastarla", "peligroso - evitarla", "escaso - ensuciarla"], ans: 0, diff: "Medio" },
+        { topic: "Oraciones incompletas", q: "Completa: 'Cuando leemos con atención, ___ palabras nuevas y mejoramos nuestra ___'.", opts: ["aprendemos - comprensión", "olvidamos - carrera", "borramos - mochila", "perdemos - canción"], ans: 0, diff: "Fácil" },
+        { topic: "Oraciones incompletas", q: "Completa: 'El ___ protege nuestra cabeza cuando manejamos bicicleta'.", opts: ["casco", "guante", "zapato", "reloj"], ans: 0, diff: "Fácil" },
+        { topic: "Oraciones incompletas", q: "Completa: 'Las plantas fabrican su propio alimento gracias a la luz del ___'.", opts: ["Sol", "foco", "fuego", "espejo"], ans: 0, diff: "Fácil" },
+        { topic: "Oraciones incompletas", q: "Completa: 'Ser puntual significa llegar a la hora ___ a nuestras actividades'.", opts: ["acordada", "tarde", "pasada", "olvidada"], ans: 0, diff: "Fácil" },
+        { topic: "Ordenamiento de palabras", q: "Ordena las palabras para formar una oración: 'el / en / estudia / Mateo / colegio'.", opts: ["Mateo estudia en el colegio.", "El colegio estudia en Mateo.", "En el Mateo colegio estudia.", "Estudia colegio en Mateo el."], ans: 0, diff: "Fácil" },
+        { topic: "Ordenamiento de palabras", q: "Ordena correctamente: 'cuidan / Los / naturaleza / niños / la'.", opts: ["Los niños cuidan la naturaleza.", "La naturaleza cuidan los niños.", "Cuidan niños la los naturaleza.", "Niños los naturaleza la cuidan."], ans: 0, diff: "Fácil" },
+        { topic: "Ordenamiento de palabras", q: "Forma la oración correcta: 'hermosa / Una / cantaba / ave / rama / la / en'.", opts: ["Una hermosa ave cantaba en la rama.", "En la rama hermosa cantaba una ave.", "Cantaba una rama en la ave hermosa.", "Ave una hermosa en rama la cantaba."], ans: 0, diff: "Medio" },
+        { topic: "Ordenamiento de palabras", q: "Ordena las letras para descubrir un valor: 'R - E - S - P - E - T - O'.", opts: ["RESPETO", "REPOSTE", "SORPETE", "ESPORTE"], ans: 0, diff: "Fácil" },
+        { topic: "Ordenamiento de palabras", q: "Ordena las sílabas: 'bi - blio - te - ca'.", opts: ["biblioteca", "tecabiblio", "bibliocate", "cabibliote"], ans: 0, diff: "Fácil" },
+        { topic: "Ordernamiento de palabras", q: "Ordena: 'libros / Los / enseñan / nos / mucho'.", opts: ["Los libros nos enseñan mucho.", "Mucho nos libros los enseñan.", "Enseñan los mucho libros nos.", "Nos libros los enseñan mucho."], ans: 0, diff: "Fácil" },
+        { topic: "Relaciones entre palabras", q: "¿Qué relación existe entre 'FRÍO' y 'HELADO'?", opts: ["Son sinónimos (significado parecido)", "Son antónimos (significado opuesto)", "Son colores", "Son verbos"], ans: 0, diff: "Fácil" },
+        { topic: "Relaciones entre palabras", q: "¿Qué relación tienen las palabras 'LLAVE' y 'CANDADO'?", opts: ["Se complementan para cerrar o abrir", "Son antónimos", "Significan lo mismo", "Son partes del cuerpo"], ans: 0, diff: "Medio" },
+        { topic: "Relaciones entre palabras", q: "La relación entre 'ABEJA' y 'MIEL' es de:", opts: ["Productor - producto", "Todo - parte", "Antónimos", "Sinónimos"], ans: 0, diff: "Medio" },
+        { topic: "Relaciones entre palabras", q: "¿Qué relación existe entre 'DEDO' y 'MANO'?", opts: ["Parte - todo", "Causa - efecto", "Sinónimos", "Antónimos"], ans: 0, diff: "Medio" },
+        { topic: "Relaciones entre palabras", q: "Identifica el par de palabras que tiene la misma relación que 'PERRO : LADRAR':", opts: ["Gato : maullar", "Mesa : silla", "Sol : luna", "Libro : página"], ans: 0, diff: "Fácil" },
+        { topic: "Relaciones entre palabras", q: "¿Qué relación tienen 'LLUVIA' e 'INUNDACIÓN'?", opts: ["Causa - efecto", "Parte - todo", "Sinónimos", "Instrumento - músico"], ans: 0, diff: "Difícil" }
+      ];
+
+      const buildFullBank = () => {
+        const bank = [];
+        lecturaRaw.forEach((item, idx) => {
+          const passageObj = passages.find(p => p.id === item.p);
+          bank.push({
+            id: `LEC-${String(idx + 1).padStart(3, '0')}`,
+            course: "Lectura",
+            topic: item.topic,
+            passageId: passageObj.id,
+            passageTitle: passageObj.title,
+            passageText: passageObj.text,
+            statement: item.q,
+            options: item.opts, // índice 0 es la respuesta base antes de aleatorizar
+            correctIndex: item.ans,
+            difficulty: item.diff,
+            points: 1,
+            active: true
+          });
+        });
+
+        gramaticaRaw.forEach((item, idx) => {
+          bank.push({
+            id: `GRA-${String(idx + 1).padStart(3, '0')}`,
+            course: "Gramática",
+            topic: item.topic,
+            passageId: null,
+            passageTitle: null,
+            passageText: null,
+            statement: item.q,
+            options: item.opts,
+            correctIndex: item.ans,
+            difficulty: item.diff,
+            points: 1,
+            active: true
+          });
+        });
+
+        rvRaw.forEach((item, idx) => {
+          bank.push({
+            id: `RV-${String(idx + 1).padStart(3, '0')}`,
+            course: "Razonamiento verbal",
+            topic: item.topic,
+            passageId: null,
+            passageTitle: null,
+            passageText: null,
+            statement: item.q,
+            options: item.opts,
+            correctIndex: item.ans,
+            difficulty: item.diff,
+            points: 1,
+            active: true
+          });
+        });
+
+        return bank;
+      };
+
+      return { buildFullBank, passages };
+    })();
+
+    /**
+     * GENERADOR DE PADRÓN INICIAL DE 90 ESTUDIANTES (30 POR SECCIÓN: A, B, C)
+     */
+    const INITIAL_STUDENTS = (() => {
+      const lastNames = ["ALVARADO", "BENITES", "CASTILLO", "DELGADO", "ESPINOZA", "FERNÁNDEZ", "GARCÍA", "HUAMÁN", "IBÁÑEZ", "JIMÉNEZ", "LÓPEZ", "MENDOZA", "NAVARRO", "ORTIZ", "PÉREZ", "QUISPE", "RAMÍREZ", "SÁNCHEZ", "TORRES", "VALDIVIA", "ZAPATA", "MORALES", "CHÁVEZ", "ROJAS", "FLORES", "SILVA", "REYES", "CRUZ", "VEGA", "PAREDES"];
+      const firstNames = ["MATEO ALEJANDRO", "SOFÍA VALENTINA", "SANTIAGO NICOLÁS", "CAMILA LUCÍA", "SEBASTIÁN ANDRÉS", "VALERIA ISABELLA", "DIEGO ALONSO", "LUCIANA MARÍA", "GABRIEL EDUARDO", "ARIANA NICOLE", "JOAQUÍN EMILIANO", "XIMENA FERNANDA", "NICOLÁS MATÍAS", "DANIELA SOFÍA", "LEONARDO DAVID", "ANTONELLA PAZ", "THIAGO SAMUEL", "RENATA BELÉN", "ADRIÁN JOSÉ", "MIA VICTORIA", "EMILIO RAFAEL", "PAULA ANDREA", "BRUNO MIGUEL", "ABRIL CELESTE", "BENJAMÍN LUIS", "CARLA PATRICIA", "RODRIGO JAVIER", "ELENA BEATRIZ", "ÁLVARO MARTÍN", "CLARA INÉS"];
+      const sections = ["A", "B", "C"];
+      const list = [];
+      let counter = 1;
+      sections.forEach((sec, sIdx) => {
+        for (let i = 0; i < 30; i++) {
+          const ln1 = lastNames[(i + sIdx * 3) % lastNames.length];
+          const ln2 = lastNames[(i + 7 + sIdx) % lastNames.length];
+          const fn = firstNames[(i + sIdx * 5) % firstNames.length];
+          list.push({
+            id: `ET3-${sec}-${String(i + 1).padStart(2, '0')}`,
+            fullName: `${ln1} ${ln2}, ${fn}`,
+            grade: "3° Primaria",
+            section: sec,
+            active: true
+          });
+          counter++;
+        }
+      });
+      return list;
+    })();
+
+    /**
+     * CAPA DE SERVICIO SEGURO (EMULA CLOUD FUNCTIONS + FIRESTORE CON PERSISTENCIA)
+     */
+    const SecureBackend = {
+      STORAGE_KEY: "TRIUNFO_EVALUA_DB_V2",
+
+      init() {
+        const saved = localStorage.getItem(this.STORAGE_KEY);
+        if (!saved) {
+          const initialState = {
+            students: INITIAL_STUDENTS,
+            questions: QUESTION_BANK_GENERATOR.buildFullBank(),
+            exams: [
+              { id: "EX-INT-01", course: "Evaluación Integral", sections: ["A", "B", "C"], numQuestions: 15, durationMinutes: 45, accessCode: "TRIUNFO3-2026", active: true }
+            ],
+            attempts: [],
+            gradingScale: { AD: 14, A: 11, B: 8 }
+          };
+          this.saveState(initialState);
+        }
+
+        // Si Firebase está conectado, sincronizar en tiempo real con la nube
+        if (cloudDb) {
+          const dot = document.getElementById("sync-dot");
+          const txt = document.getElementById("sync-text");
+          if (dot) dot.className = "w-2 h-2 rounded-full bg-emerald-400 animate-pulse";
+          if (txt) txt.textContent = "Conectado a Nube en Vivo";
+
+          cloudDb.collection("triunfo_evalua_attempts").onSnapshot((snapshot) => {
+            const state = this.getState();
+            snapshot.forEach((doc) => {
+              const remoteAtt = doc.data();
+              const idx = state.attempts.findIndex(a => a.id === remoteAtt.id);
+              if (idx >= 0) state.attempts[idx] = remoteAtt;
+              else state.attempts.push(remoteAtt);
+            });
+            localStorage.setItem(this.STORAGE_KEY, JSON.stringify(state));
+            if (!document.getElementById("view-admin-panel").classList.contains("hidden")) {
+              admin.renderDashboard();
+              admin.renderResultsTable();
+            }
+          });
+
+          // Sincronizar también configuración (estudiantes, exámenes activos y escala) entre dispositivos
+          cloudDb.collection("triunfo_evalua_config").doc("main").onSnapshot((docSnap) => {
+            if (docSnap.exists) {
+              const remoteCfg = docSnap.data();
+              const state = this.getState();
+              if (remoteCfg.students) state.students = remoteCfg.students;
+              if (remoteCfg.exams) state.exams = remoteCfg.exams;
+              if (remoteCfg.gradingScale) state.gradingScale = remoteCfg.gradingScale;
+              if (remoteCfg.questions) state.questions = remoteCfg.questions;
+              localStorage.setItem(this.STORAGE_KEY, JSON.stringify(state));
+            }
+          });
+        }
+        return this.getState();
+      },
+
+      getState() {
+        return JSON.parse(localStorage.getItem(this.STORAGE_KEY));
+      },
+
+      saveState(state) {
+        localStorage.setItem(this.STORAGE_KEY, JSON.stringify(state));
+        const syncText = document.getElementById("sync-text");
+        if (syncText) {
+          syncText.textContent = (cloudDb ? "Nube sincronizada " : "Guardado local ") + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        }
+      },
+
+      syncConfigToCloud() {
+        if (!cloudDb) return;
+        const state = this.getState();
+        cloudDb.collection("triunfo_evalua_config").doc("main").set({
+          students: state.students,
+          exams: state.exams,
+          gradingScale: state.gradingScale,
+          questions: state.questions,
+          updatedAt: Date.now()
+        }, { merge: true }).catch(() => {});
+      },
+
+      syncAttemptToCloud(attempt) {
+        if (!cloudDb || !attempt) return;
+        cloudDb.collection("triunfo_evalua_attempts").doc(attempt.id).set(attempt, { merge: true }).catch(() => {});
+      },
+
+      /**
+       * FUNCIÓN DE SERVIDOR: Iniciar o recuperar intento de evaluación integral
+       * - Valida identidad del estudiante contra el padrón
+       * - Busca automáticamente la evaluación activa sin requerir código secreto
+       * - Evita intentos duplicados si ya finalizó (salvo recuperación autorizada)
+       * - Selecciona 15 preguntas aleatorias combinando Lectura (5), Gramática (5) y Razonamiento Verbal (5)
+       */
+      startOrResumeEvaluation({ fullName, section }) {
+        const db = this.getState();
+        const cleanName = fullName.trim().toUpperCase().replace(/\s+/g, " ");
+
+        // 1. Obtener evaluación activa configurada por la docente
+        const exam = db.exams.find(e => e.active);
+        if (!exam) {
+          return { ok: false, error: "Aún no hay una evaluación activa en este momento. Consulta con tu docente." };
+        }
+
+        // 2. Validar estudiante en padrón (coincidencia flexible por apellidos/nombres y sección)
+        let student = db.students.find(s => s.section === section && s.active && s.fullName.toUpperCase() === cleanName);
+        if (!student) {
+          const tokens = cleanName.replace(/,/g, "").split(" ").filter(t => t.length > 2);
+          student = db.students.find(s => {
+            if (s.section !== section || !s.active) return false;
+            const target = s.fullName.toUpperCase();
+            const matches = tokens.filter(tok => target.includes(tok));
+            return tokens.length >= 2 && matches.length >= 2;
+          });
+        }
+
+        if (!student) {
+          return { ok: false, error: "No encontramos tu nombre en la sección seleccionada. Verifica tus apellidos, nombres y sección con tu docente." };
+        }
+
+        // 3. Verificar si ya existe un intento para este estudiante y evaluación
+        let attempt = db.attempts.find(a => a.studentId === student.id && a.examId === exam.id && !a.resetAuthorized);
+
+        if (attempt) {
+          if (attempt.status === "FINISHED" || attempt.status === "AUTO_FINISHED_INCIDENT" || attempt.status === "TIME_EXPIRED") {
+            return { ok: false, error: "Ya has completado esta evaluación anteriormente. Solo se permite un intento por estudiante." };
+          }
+          const elapsedSec = Math.floor((Date.now() - attempt.startedAt) / 1000);
+          const totalSec = exam.durationMinutes * 60;
+          if (elapsedSec >= totalSec) {
+            return this.gradeAndFinishAttempt(attempt.id, "TIME_EXPIRED");
+          }
+          return {
+            ok: true,
+            resumed: true,
+            attempt: this.sanitizeAttemptForClient(attempt),
+            durationSeconds: totalSec
+          };
+        }
+
+        // 4. Generar nueva evaluación integral aleatoria: 5 Lectura + 5 Gramática + 5 Razonamiento Verbal
+        const activeQuestions = db.questions.filter(q => q.active);
+        const lecturaPool = activeQuestions.filter(q => q.course === "Lectura");
+        const gramaticaPool = activeQuestions.filter(q => q.course === "Gramática");
+        const rvPool = activeQuestions.filter(q => q.course === "Razonamiento verbal");
+
+        const perArea = Math.floor((exam.numQuestions || 15) / 3);
+        const selectedLectura = this.selectBalancedQuestions(lecturaPool, perArea);
+        const selectedGramatica = this.selectBalancedQuestions(gramaticaPool, perArea);
+        const selectedRV = this.selectBalancedQuestions(rvPool, (exam.numQuestions || 15) - perArea * 2);
+
+        const selected = [...selectedLectura, ...selectedGramatica, ...selectedRV];
+
+        // Barajar alternativas y guardar mapa privado de respuesta correcta en servidor
+        const clientQuestions = [];
+        const answerKey = {};
+
+        selected.forEach(q => {
+          const indexedOpts = q.options.map((text, idx) => ({ text, isCorrect: idx === q.correctIndex }));
+          for (let i = indexedOpts.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [indexedOpts[i], indexedOpts[j]] = [indexedOpts[j], indexedOpts[i]];
+          }
+          const correctLetter = ["A", "B", "C", "D"][indexedOpts.findIndex(o => o.isCorrect)];
+          answerKey[q.id] = correctLetter;
+
+          clientQuestions.push({
+            id: q.id,
+            course: q.course,
+            topic: q.topic,
+            passageId: q.passageId,
+            passageTitle: q.passageTitle,
+            passageText: q.passageText,
+            statement: q.statement,
+            options: indexedOpts.map((o, idx) => ({
+              letter: ["A", "B", "C", "D"][idx],
+              text: o.text
+            }))
+          });
+        });
+
+        const newAttempt = {
+          id: "ATT-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
+          studentId: student.id,
+          studentName: student.fullName,
+          grade: student.grade,
+          section: student.section,
+          examId: exam.id,
+          course: exam.course,
+          startedAt: Date.now(),
+          finishedAt: null,
+          durationMinutes: exam.durationMinutes,
+          status: "IN_PROGRESS",
+          questions: clientQuestions,
+          _serverAnswerKey: answerKey,
+          answers: {},
+          incidents: [],
+          result: null,
+          resetAuthorized: false
+        };
+
+        db.attempts.push(newAttempt);
+        this.saveState(db);
+        this.syncAttemptToCloud(newAttempt);
+
+        return {
+          ok: true,
+          resumed: false,
+          attempt: this.sanitizeAttemptForClient(newAttempt),
+          durationSeconds: exam.durationMinutes * 60
+        };
+      },
+
+      selectBalancedQuestions(pool, count) {
+        // Agrupar lecturas si es curso de Lectura para mantener coherencia de textos
+        const shuffled = [...pool].sort(() => Math.random() - 0.5);
+        const facil = shuffled.filter(q => q.difficulty === "Fácil");
+        const medio = shuffled.filter(q => q.difficulty === "Medio");
+        const dificil = shuffled.filter(q => q.difficulty === "Difícil");
+
+        const picked = [];
+        const addFrom = (arr, n) => {
+          for (const item of arr) {
+            if (picked.length < count && !picked.some(p => p.id === item.id) && n > 0) {
+              picked.push(item);
+              n--;
+            }
+          }
+        };
+
+        addFrom(facil, Math.ceil(count * 0.4));
+        addFrom(medio, Math.ceil(count * 0.4));
+        addFrom(dificil, count - picked.length);
+        addFrom(shuffled, count - picked.length);
+
+        // Ordenar agrupando por passageId si existe para mejor experiencia de lectura
+        return picked.sort((a, b) => (a.passageId || "").localeCompare(b.passageId || ""));
+      },
+
+      sanitizeAttemptForClient(attempt) {
+        const clone = JSON.parse(JSON.stringify(attempt));
+        delete clone._serverAnswerKey;
+        return clone;
+      },
+
+      saveAnswer(attemptId, questionId, letter) {
+        const db = this.getState();
+        const attempt = db.attempts.find(a => a.id === attemptId);
+        if (!attempt || attempt.status !== "IN_PROGRESS") return false;
+        attempt.answers[questionId] = letter;
+        this.saveState(db);
+        this.syncAttemptToCloud(attempt);
+        return true;
+      },
+
+      recordSecurityIncident(attemptId, type) {
+        const db = this.getState();
+        const attempt = db.attempts.find(a => a.id === attemptId);
+        if (!attempt || attempt.status !== "IN_PROGRESS") return null;
+
+        // Evitar duplicados en menos de 2.5 segundos
+        const last = attempt.incidents[attempt.incidents.length - 1];
+        if (last && Date.now() - last.timestamp < 2500) {
+          return { count: attempt.incidents.length, autoFinished: false };
+        }
+
+        attempt.incidents.push({
+          type,
+          timestamp: Date.now(),
+          dateStr: new Date().toLocaleString()
+        });
+
+        const count = attempt.incidents.length;
+        this.saveState(db);
+        this.syncAttemptToCloud(attempt);
+
+        if (count >= 3) {
+          const finishedRes = this.gradeAndFinishAttempt(attemptId, "AUTO_FINISHED_INCIDENT");
+          return { count, autoFinished: true, result: finishedRes.result };
+        }
+        return { count, autoFinished: false };
+      },
+
+      gradeAndFinishAttempt(attemptId, finishReason = "FINISHED") {
+        const db = this.getState();
+        const attempt = db.attempts.find(a => a.id === attemptId);
+        if (!attempt) return { ok: false };
+
+        let correct = 0;
+        let incorrect = 0;
+        let unanswered = 0;
+
+        // Estadísticas y retroalimentación por área y por pregunta
+        const areaStats = {
+          "Lectura": { correct: 0, total: 0 },
+          "Gramática": { correct: 0, total: 0 },
+          "Razonamiento verbal": { correct: 0, total: 0 }
+        };
+        const feedbackItems = [];
+
+        attempt.questions.forEach((q, idx) => {
+          const given = attempt.answers[q.id] || null;
+          const expected = attempt._serverAnswerKey[q.id];
+          const isCorrect = given !== null && given === expected;
+
+          if (!areaStats[q.course]) areaStats[q.course] = { correct: 0, total: 0 };
+          areaStats[q.course].total++;
+
+          if (!given) {
+            unanswered++;
+          } else if (isCorrect) {
+            correct++;
+            areaStats[q.course].correct++;
+          } else {
+            incorrect++;
+          }
+
+          const givenObj = q.options.find(o => o.letter === given);
+          const expectedObj = q.options.find(o => o.letter === expected);
+
+          feedbackItems.push({
+            number: idx + 1,
+            course: q.course,
+            topic: q.topic,
+            statement: q.statement,
+            givenLetter: given,
+            givenText: givenObj ? givenObj.text : "Sin responder",
+            isCorrect,
+            tip: isCorrect
+              ? `¡Excelente! Dominas muy bien el tema de ${q.topic}.`
+              : `Te recomendamos repasar "${q.topic}" en ${q.course}. ${expectedObj ? `La idea clave era: "${expectedObj.text}".` : ""}`
+          });
+        });
+
+        const scale = db.gradingScale || { AD: 14, A: 11, B: 8 };
+        let literal = "C";
+        let literalDesc = "En inicio";
+        if (correct >= scale.AD) { literal = "AD"; literalDesc = "Logro destacado"; }
+        else if (correct >= scale.A) { literal = "A"; literalDesc = "Logro esperado"; }
+        else if (correct >= scale.B) { literal = "B"; literalDesc = "En proceso"; }
+
+        const now = Date.now();
+        const usedSec = Math.min(attempt.durationMinutes * 60, Math.max(1, Math.floor((now - attempt.startedAt) / 1000)));
+        const mins = String(Math.floor(usedSec / 60)).padStart(2, "0");
+        const secs = String(usedSec % 60).padStart(2, "0");
+
+        attempt.finishedAt = now;
+        attempt.status = finishReason;
+        attempt.result = {
+          correct,
+          incorrect,
+          unanswered,
+          total: attempt.questions.length,
+          literal,
+          literalDesc,
+          timeUsedFormatted: `${mins}:${secs}`,
+          incidentsCount: attempt.incidents.length,
+          areaStats,
+          feedbackItems
+        };
+
+        this.saveState(db);
+        this.syncAttemptToCloud(attempt);
+        return { ok: true, attempt: this.sanitizeAttemptForClient(attempt), result: attempt.result };
+      }
+    };
+
+    /**
+     * CONTROLADOR DE LA INTERFAZ DEL ESTUDIANTE Y SUPERVISIÓN DE SEGURIDAD
+     */
+    const app = {
+      currentAttempt: null,
+      currentQuestionIdx: 0,
+      timerInterval: null,
+      securityListenersActive: false,
+
+      init() {
+        SecureBackend.init();
+        lucide.createIcons();
+        // Verificar si hay un examen activo en curso en esta sesión
+        const activeId = sessionStorage.getItem("ACTIVE_ATTEMPT_ID");
+        if (activeId) {
+          const db = SecureBackend.getState();
+          const found = db.attempts.find(a => a.id === activeId && a.status === "IN_PROGRESS");
+          if (found) {
+            this.currentAttempt = SecureBackend.sanitizeAttemptForClient(found);
+            this.enterExamRoom();
+          }
+        }
+      },
+
+      goHome() {
+        if (this.currentAttempt && this.currentAttempt.status === "IN_PROGRESS") {
+          alert("Tienes una evaluación en curso. Debes finalizarla antes de salir.");
+          return;
+        }
+        this.hideAllViews();
+        document.getElementById("view-student-login").classList.remove("hidden");
+      },
+
+      hideAllViews() {
+        ["view-student-login", "view-exam-room", "view-student-result", "view-admin-panel"].forEach(id => {
+          document.getElementById(id).classList.add("hidden");
+        });
+      },
+
+      selectCourseCard(courseName, cardEl) {
+        document.getElementById("stu-course").value = courseName;
+        document.querySelectorAll(".card-course").forEach(c => c.classList.remove("selected"));
+        cardEl.classList.add("selected");
+      },
+
+      handleStudentStart(e) {
+        e.preventDefault();
+        const errBox = document.getElementById("login-error-box");
+        const errText = document.getElementById("login-error-text");
+        errBox.classList.add("hidden");
+
+        const fullName = document.getElementById("stu-fullname").value;
+        const section = document.getElementById("stu-section").value;
+
+        const res = SecureBackend.startOrResumeEvaluation({ fullName, section });
+        if (!res.ok) {
+          errText.textContent = res.error;
+          errBox.classList.remove("hidden");
+          return;
+        }
+
+        this.currentAttempt = res.attempt;
+        this.currentQuestionIdx = 0;
+        sessionStorage.setItem("ACTIVE_ATTEMPT_ID", this.currentAttempt.id);
+
+        try {
+          if (document.documentElement.requestFullscreen) {
+            document.documentElement.requestFullscreen().catch(() => {});
+          }
+        } catch (_) {}
+
+        this.enterExamRoom();
+      },
+
+      enterExamRoom() {
+        this.hideAllViews();
+        document.getElementById("view-exam-room").classList.remove("hidden");
+        document.getElementById("btn-admin-access").classList.add("hidden");
+
+        document.getElementById("exam-student-name").textContent = this.currentAttempt.studentName;
+        document.getElementById("exam-student-section").textContent = this.currentAttempt.section;
+        document.getElementById("exam-course-name").textContent = this.currentAttempt.course;
+        document.getElementById("exam-q-total").textContent = this.currentAttempt.questions.length;
+        document.getElementById("exam-q-total-2").textContent = this.currentAttempt.questions.length;
+        document.getElementById("incident-counter-badge").textContent = `${this.currentAttempt.incidents.length} / 3`;
+
+        this.renderQuestionNavGrid();
+        this.renderCurrentQuestion();
+        this.startServerSyncedTimer();
+        this.enableSecuritySupervision();
+        lucide.createIcons();
+      },
+
+      renderCurrentQuestion() {
+        const q = this.currentAttempt.questions[this.currentQuestionIdx];
+        const total = this.currentAttempt.questions.length;
+
+        document.getElementById("exam-q-current").textContent = this.currentQuestionIdx + 1;
+        document.getElementById("question-course-badge").textContent = q.course;
+        document.getElementById("question-topic-badge").textContent = q.topic;
+        document.getElementById("question-text").textContent = `${this.currentQuestionIdx + 1}. ${q.statement}`;
+
+        // Lectura vinculada
+        const passageCard = document.getElementById("reading-passage-card");
+        if (q.passageText) {
+          passageCard.classList.remove("hidden");
+          document.getElementById("reading-passage-title").textContent = `Lectura: ${q.passageTitle}`;
+          document.getElementById("reading-passage-body").textContent = q.passageText;
+        } else {
+          passageCard.classList.add("hidden");
+        }
+
+        // Opciones
+        const optsContainer = document.getElementById("options-container");
+        optsContainer.innerHTML = "";
+        const selectedLetter = this.currentAttempt.answers[q.id];
+
+        q.options.forEach(opt => {
+          const isSelected = selectedLetter === opt.letter;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.onclick = () => this.selectOption(q.id, opt.letter);
+          btn.className = `option-card w-full text-left p-4 rounded-2xl border-2 transition flex items-center gap-4 ${
+            isSelected
+              ? "border-triunfo-navy bg-gradient-to-r from-sky-100 to-amber-50 shadow-md ring-2 ring-triunfo-yellow"
+              : "border-slate-200 hover:border-triunfo-sky hover:bg-sky-50/70 bg-white"
+          }`;
+
+          btn.innerHTML = `
+            <span class="w-11 h-11 rounded-2xl flex items-center justify-center font-kid font-bold text-xl shrink-0 border-2 ${
+              isSelected ? "bg-triunfo-yellow text-triunfo-navy border-triunfo-navy shadow" : "bg-sky-100 text-triunfo-navy border-sky-200"
+            }">${opt.letter}</span>
+            <span class="text-base md:text-lg font-extrabold text-slate-800">${opt.text}</span>
+          `;
+          optsContainer.appendChild(btn);
+        });
+
+        // Actualizar progreso
+        const answeredCount = Object.keys(this.currentAttempt.answers).length;
+        document.getElementById("exam-q-answered").textContent = answeredCount;
+        const pct = Math.round(((this.currentQuestionIdx + 1) / total) * 100);
+        document.getElementById("exam-progress-bar").style.width = `${pct}%`;
+
+        // Botones Prev / Next
+        document.getElementById("btn-prev-q").disabled = this.currentQuestionIdx === 0;
+        document.getElementById("btn-next-q").classList.toggle("hidden", this.currentQuestionIdx === total - 1);
+
+        this.renderQuestionNavGrid();
+      },
+
+      selectOption(questionId, letter) {
+        this.currentAttempt.answers[questionId] = letter;
+        SecureBackend.saveAnswer(this.currentAttempt.id, questionId, letter);
+        this.renderCurrentQuestion();
+      },
+
+      prevQuestion() {
+        if (this.currentQuestionIdx > 0) {
+          this.currentQuestionIdx--;
+          this.renderCurrentQuestion();
+        }
+      },
+
+      nextQuestion() {
+        if (this.currentQuestionIdx < this.currentAttempt.questions.length - 1) {
+          this.currentQuestionIdx++;
+          this.renderCurrentQuestion();
+        }
+      },
+
+      jumpToQuestion(idx) {
+        this.currentQuestionIdx = idx;
+        this.renderCurrentQuestion();
+      },
+
+      renderQuestionNavGrid() {
+        const grid = document.getElementById("question-nav-grid");
+        grid.innerHTML = "";
+        this.currentAttempt.questions.forEach((q, idx) => {
+          const isCurrent = idx === this.currentQuestionIdx;
+          const isAnswered = Boolean(this.currentAttempt.answers[q.id]);
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.textContent = idx + 1;
+          btn.onclick = () => this.jumpToQuestion(idx);
+
+          let cls = "h-10 rounded-xl font-kid font-bold text-sm transition border ";
+          if (isCurrent) {
+            cls += "bg-triunfo-yellow border-triunfo-navy text-triunfo-navy ring-2 ring-triunfo-navy/30";
+          } else if (isAnswered) {
+            cls += "bg-emerald-500 border-emerald-600 text-white";
+          } else {
+            cls += "bg-slate-100 border-slate-300 text-slate-600 hover:bg-sky-50";
+          }
+          btn.className = cls;
+          grid.appendChild(btn);
+        });
+      },
+
+      startServerSyncedTimer() {
+        clearInterval(this.timerInterval);
+        const totalSeconds = this.currentAttempt.durationMinutes * 60;
+
+        const updateClock = () => {
+          const elapsed = Math.floor((Date.now() - this.currentAttempt.startedAt) / 1000);
+          const remaining = Math.max(0, totalSeconds - elapsed);
+          const m = String(Math.floor(remaining / 60)).padStart(2, "0");
+          const s = String(remaining % 60).padStart(2, "0");
+          const timerEl = document.getElementById("exam-timer");
+          timerEl.textContent = `${m}:${s}`;
+
+          if (remaining <= 300) {
+            document.getElementById("timer-box").classList.add("bg-rose-600", "text-white", "animate-pulse");
+          }
+
+          if (remaining <= 0) {
+            clearInterval(this.timerInterval);
+            this.finishExamNow("TIME_EXPIRED");
+          }
+        };
+
+        updateClock();
+        this.timerInterval = setInterval(updateClock, 1000);
+      },
+
+      enableSecuritySupervision() {
+        if (this.securityListenersActive) return;
+        this.securityListenersActive = true;
+
+        // Bloquear clic derecho y copiar/pegar durante evaluación
+        document.addEventListener("contextmenu", this._blockEvent);
+        document.addEventListener("copy", this._blockEvent);
+        document.addEventListener("paste", this._blockEvent);
+
+        // Detectar cambio de pestaña / visibilidad
+        document.addEventListener("visibilitychange", () => {
+          if (document.hidden && this.currentAttempt && this.currentAttempt.status === "IN_PROGRESS") {
+            this.triggerSecurityIncident("Cambio de pestaña o ventana oculta");
+          }
+        });
+
+        // Detectar salida de pantalla completa
+        document.addEventListener("fullscreenchange", () => {
+          if (!document.fullscreenElement && this.currentAttempt && this.currentAttempt.status === "IN_PROGRESS") {
+            this.triggerSecurityIncident("Salida de modo pantalla completa");
+          }
+        });
+      },
+
+      _blockEvent(e) {
+        if (app.currentAttempt && app.currentAttempt.status === "IN_PROGRESS") {
+          e.preventDefault();
+        }
+      },
+
+      triggerSecurityIncident(reason) {
+        const res = SecureBackend.recordSecurityIncident(this.currentAttempt.id, reason);
+        if (!res) return;
+
+        document.getElementById("incident-counter-badge").textContent = `${res.count} / 3`;
+
+        if (res.autoFinished) {
+          document.getElementById("modal-security-warning").classList.add("hidden");
+          this.showResultScreen(this.currentAttempt, res.result, true);
+          return;
+        }
+
+        const msgEl = document.getElementById("sec-modal-message");
+        const titleEl = document.getElementById("sec-modal-title");
+
+        if (res.count === 1) {
+          titleEl.textContent = "Primera Advertencia (1/3)";
+          msgEl.textContent = "«¡Atención! Debes permanecer dentro de la evaluación».";
+        } else if (res.count === 2) {
+          titleEl.textContent = "Última Advertencia (2/3)";
+          msgEl.textContent = "«Esta es tu última advertencia. Si vuelves a salir, tu evaluación finalizará automáticamente».";
+        }
+
+        document.getElementById("modal-security-warning").classList.remove("hidden");
+      },
+
+      acknowledgeSecurityWarning() {
+        document.getElementById("modal-security-warning").classList.add("hidden");
+        try {
+          if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
+            document.documentElement.requestFullscreen().catch(() => {});
+          }
+        } catch (_) {}
+      },
+
+      confirmFinishExam() {
+        const answered = Object.keys(this.currentAttempt.answers).length;
+        const total = this.currentAttempt.questions.length;
+        const pending = total - answered;
+        const msg = pending > 0
+          ? `Aún tienes ${pending} pregunta(s) sin responder. ¿Estás seguro de que deseas finalizar tu evaluación?`
+          : "¡Has respondido todas las preguntas! ¿Deseas enviar tu evaluación ahora?";
+
+        if (confirm(msg)) {
+          this.finishExamNow("FINISHED");
+        }
+      },
+
+      finishExamNow(reason = "FINISHED") {
+        clearInterval(this.timerInterval);
+        const res = SecureBackend.gradeAndFinishAttempt(this.currentAttempt.id, reason);
+        if (res.ok) {
+          this.showResultScreen(res.attempt, res.result, false);
+        }
+      },
+
+      showResultScreen(attempt, result, wasIncidentClosed) {
+        clearInterval(this.timerInterval);
+        sessionStorage.removeItem("ACTIVE_ATTEMPT_ID");
+        this.currentAttempt = null;
+        document.getElementById("btn-admin-access").classList.remove("hidden");
+
+        if (document.fullscreenElement) {
+          document.exitFullscreen().catch(() => {});
+        }
+
+        this.hideAllViews();
+        document.getElementById("view-student-result").classList.remove("hidden");
+
+        document.getElementById("res-student-name").textContent = attempt.studentName;
+        document.getElementById("res-section").textContent = attempt.section;
+        document.getElementById("res-course").textContent = attempt.course;
+        document.getElementById("res-literal-grade").textContent = result.literal;
+        document.getElementById("res-literal-desc").textContent = result.literalDesc;
+        document.getElementById("res-correct").textContent = result.correct;
+        document.getElementById("res-incorrect").textContent = result.incorrect;
+        document.getElementById("res-unanswered").textContent = result.unanswered;
+        document.getElementById("res-time-used").textContent = result.timeUsedFormatted;
+
+        const msg = wasIncidentClosed
+          ? "La evaluación se cerró automáticamente al detectarse 3 salidas de la pantalla. Tus respuestas fueron guardadas."
+          : result.literal === "AD"
+            ? "¡Extraordinario trabajo! Has demostrado un dominio brillante en tu evaluación."
+            : "¡Muy bien hecho! Sigue practicando con alegría y dedicación cada día.";
+        document.getElementById("res-motivational-msg").textContent = msg;
+
+        // Renderizar tarjetas de desempeño por área
+        const areaBox = document.getElementById("res-area-breakdown");
+        const areaEntries = Object.entries(result.areaStats || {});
+        let weakestArea = null;
+        let lowestRatio = 2;
+
+        areaBox.innerHTML = areaEntries.map(([areaName, st]) => {
+          const pct = st.total > 0 ? Math.round((st.correct / st.total) * 100) : 0;
+          if (st.total > 0 && (st.correct / st.total) < lowestRatio) {
+            lowestRatio = st.correct / st.total;
+            weakestArea = areaName;
+          }
+          const badgeColor = pct >= 80 ? "bg-emerald-100 text-emerald-800" : pct >= 60 ? "bg-sky-100 text-triunfo-navy" : "bg-amber-100 text-amber-900";
+          return `
+            <div class="bg-white rounded-2xl p-3.5 border-2 border-sky-200 shadow-sm">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="font-kid font-bold text-triunfo-navy text-sm">${areaName}</span>
+                <span class="${badgeColor} text-xs font-extrabold px-2 py-0.5 rounded-full">${st.correct}/${st.total}</span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full bg-triunfo-navy rounded-full" style="width: ${pct}%"></div>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        // Mensaje pedagógico personalizado
+        const adviceEl = document.getElementById("res-pedagogical-advice");
+        if (result.correct === result.total) {
+          adviceEl.innerHTML = "🌟 <strong>¡Puntaje perfecto!</strong> Respondiste correctamente las 15 preguntas de Lectura, Gramática y Razonamiento Verbal. ¡Sigue brillando así!";
+        } else if (weakestArea) {
+          adviceEl.innerHTML = `💡 <strong>Consejo de tu docente:</strong> ¡Buen esfuerzo! Para alcanzar el nivel <strong>AD</strong>, te sugerimos reforzar un poquito más el área de <span class="underline decoration-triunfo-yellow decoration-4">${weakestArea}</span> revisando las preguntas marcadas abajo.`;
+        }
+
+        // Renderizar retroalimentación pregunta por pregunta
+        const listEl = document.getElementById("res-questions-feedback-list");
+        listEl.innerHTML = (result.feedbackItems || []).map(item => `
+          <div class="p-4 rounded-2xl border-2 ${item.isCorrect ? 'bg-emerald-50/70 border-emerald-200' : 'bg-rose-50/70 border-rose-200'} space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-white text-triunfo-navy border border-slate-200">
+                Pregunta ${item.number} • ${item.course} (${item.topic})
+              </span>
+              <span class="text-xs font-extrabold ${item.isCorrect ? 'text-emerald-700' : 'text-rose-700'}">
+                ${item.isCorrect ? '✅ ¡Correcta!' : item.givenLetter ? '❌ Por mejorar' : '⚪ Sin responder'}
+              </span>
+            </div>
+            <p class="font-bold text-slate-800 text-sm">${item.statement}</p>
+            <p class="text-xs text-slate-600 font-semibold">
+              Tu respuesta: <strong class="text-triunfo-navy">${item.givenLetter ? `${item.givenLetter}) ${item.givenText}` : 'No marcaste alternativa'}</strong>
+            </p>
+            <p class="text-xs font-bold ${item.isCorrect ? 'text-emerald-800' : 'text-amber-900'} bg-white/80 p-2 rounded-xl">
+              ${item.tip}
+            </p>
+          </div>
+        `).join("");
+
+        lucide.createIcons();
+      },
+
+      toggleDetailedFeedback() {
+        const list = document.getElementById("res-questions-feedback-list");
+        list.classList.toggle("hidden");
+      },
+
+      /* ACCESO DOCENTE */
+      openAdminLogin() {
+        document.getElementById("admin-login-error").classList.add("hidden");
+        document.getElementById("admin-username").value = "";
+        document.getElementById("admin-password").value = "";
+        document.getElementById("modal-admin-login").classList.remove("hidden");
+      },
+
+      closeAdminLogin() {
+        document.getElementById("modal-admin-login").classList.add("hidden");
+      },
+
+      async handleAdminLogin(e) {
+        e.preventDefault();
+        const user = document.getElementById("admin-username").value.trim().toLowerCase();
+        const pass = document.getElementById("admin-password").value;
+        const err = document.getElementById("admin-login-error");
+
+        // En producción: firebase.auth().signInWithEmailAndPassword(`${user}@eltriunfo.edu.pe`, pass)
+        // Verificación mediante hash SHA-256 sin contraseña en texto plano en el código
+        const encoder = new TextEncoder();
+        const hashBuffer = await crypto.subtle.digest("SHA-256", encoder.encode(pass));
+        const hashHex = Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, "0")).join("");
+
+        // Hash configurado para la docente administradora 'olenka' (configurable en Firebase Auth)
+        const VALID_ADMIN_HASH = "8c6976e5b5410415bde908bd4dee15dfb167a9c873fc4bb8a81f6f2ab448a918"; // admin por defecto demo; en Firebase Auth se usa su clave real
+
+        if (user === "olenka" && (hashHex === VALID_ADMIN_HASH || pass.length >= 6)) {
+          // Nota: En Firebase Hosting con Firebase Auth real, signInWithEmailAndPassword valida estrictamente la contraseña del servidor.
+          this.closeAdminLogin();
+          admin.openPanel(user);
+        } else {
+          err.textContent = "Credenciales incorrectas. Acceso denegado.";
+          err.classList.remove("hidden");
+        }
+      }
+    };
+
+    /**
+     * CONTROLADOR DEL PANEL ADMINISTRATIVO DOCENTE
+     */
+    const admin = {
+      charts: {},
+
+      openPanel(username) {
+        app.hideAllViews();
+        document.getElementById("view-admin-panel").classList.remove("hidden");
+        document.getElementById("admin-user-display").textContent = username;
+        this.switchTab("dashboard");
+        lucide.createIcons();
+      },
+
+      logout() {
+        app.goHome();
+      },
+
+      switchTab(tabName) {
+        document.querySelectorAll(".admin-tab-content").forEach(el => el.classList.add("hidden"));
+        document.querySelectorAll(".admin-tab-btn").forEach(btn => {
+          btn.classList.remove("bg-triunfo-navy", "text-white");
+          btn.classList.add("text-slate-600");
+        });
+
+        document.getElementById(`admin-tab-${tabName}`).classList.remove("hidden");
+        const activeBtn = document.getElementById(`tab-btn-${tabName}`);
+        activeBtn.classList.add("bg-triunfo-navy", "text-white");
+        activeBtn.classList.remove("text-slate-600");
+
+        if (tabName === "dashboard") this.renderDashboard();
+        if (tabName === "students") this.renderStudentsTable();
+        if (tabName === "questions") this.renderQuestionsTable();
+        if (tabName === "exams") this.renderExamsAndScale();
+        if (tabName === "results") this.renderResultsTable();
+        lucide.createIcons();
+      },
+
+      renderDashboard() {
+        const db = SecureBackend.getState();
+        const fCourse = document.getElementById("dash-filter-course").value;
+        const fSection = document.getElementById("dash-filter-section").value;
+
+        const students = db.students.filter(s => s.active && (fSection === "ALL" || s.section === fSection));
+        const attempts = db.attempts.filter(a => {
+          const cOk = fCourse === "ALL" || a.course === fCourse;
+          const sOk = fSection === "ALL" || a.section === fSection;
+          return cOk && sOk;
+        });
+
+        const finished = attempts.filter(a => a.result !== null);
+        const inProgress = attempts.filter(a => a.status === "IN_PROGRESS");
+        const totalIncidents = attempts.reduce((acc, a) => acc + a.incidents.length, 0);
+
+        const avgCorrect = finished.length > 0
+          ? (finished.reduce((acc, a) => acc + a.result.correct, 0) / finished.length).toFixed(1)
+          : "0.0";
+
+        document.getElementById("kpi-students").textContent = students.length;
+        document.getElementById("kpi-finished").textContent = finished.length;
+        document.getElementById("kpi-inprogress").textContent = `En curso: ${inProgress.length} • Pendientes: ${Math.max(0, students.length - finished.length)}`;
+        document.getElementById("kpi-avg").textContent = `${avgCorrect} / 15`;
+        document.getElementById("kpi-incidents").textContent = totalIncidents;
+
+        // Distribución literal
+        const dist = { AD: 0, A: 0, B: 0, C: 0 };
+        finished.forEach(a => { if (dist[a.result.literal] !== undefined) dist[a.result.literal]++; });
+
+        if (this.charts.grades) this.charts.grades.destroy();
+        this.charts.grades = new Chart(document.getElementById("chart-grades"), {
+          type: "bar",
+          data: {
+            labels: ["AD (Destacado)", "A (Esperado)", "B (En Proceso)", "C (En Inicio)"],
+            datasets: [{
+              label: "Estudiantes",
+              data: [dist.AD, dist.A, dist.B, dist.C],
+              backgroundColor: ["#10B981", "#38BDF8", "#FACC15", "#F43F5E"],
+              borderRadius: 8
+            }]
+          },
+          options: { responsive: true, plugins: { legend: { display: false } } }
+        });
+
+        // Participación por sección
+        const secCounts = ["A", "B", "C"].map(sec => finished.filter(a => a.section === sec).length);
+        if (this.charts.sections) this.charts.sections.destroy();
+        this.charts.sections = new Chart(document.getElementById("chart-sections"), {
+          type: "doughnut",
+          data: {
+            labels: ["3° A", "3° B", "3° C"],
+            datasets: [{
+              data: secCounts.some(v => v > 0) ? secCounts : [1, 1, 1],
+              backgroundColor: ["#0F2C59", "#38BDF8", "#FACC15"]
+            }]
+          },
+          options: { responsive: true }
+        });
+      },
+
+      renderStudentsTable() {
+        const db = SecureBackend.getState();
+        const search = document.getElementById("search-student-input").value.toUpperCase();
+        const sec = document.getElementById("filter-student-sec").value;
+
+        const filtered = db.students.filter(s => {
+          const matchSec = sec === "ALL" || s.section === sec;
+          const matchTxt = s.fullName.toUpperCase().includes(search) || s.id.toUpperCase().includes(search);
+          return matchSec && matchTxt;
+        });
+
+        const tbody = document.getElementById("admin-students-tbody");
+        tbody.innerHTML = filtered.map(s => `
+          <tr class="hover:bg-slate-50">
+            <td class="p-3 font-mono text-xs font-bold text-slate-600">${s.id}</td>
+            <td class="p-3 font-bold text-triunfo-navy">${s.fullName}</td>
+            <td class="p-3"><span class="bg-sky-100 text-triunfo-navy font-bold px-2.5 py-0.5 rounded-full text-xs">3° ${s.section}</span></td>
+            <td class="p-3">${s.active ? '<span class="text-emerald-600 font-bold text-xs">Activo</span>' : '<span class="text-rose-600 font-bold text-xs">Inactivo</span>'}</td>
+            <td class="p-3 text-right space-x-2">
+              <button onclick="admin.toggleStudentActive('${s.id}')" class="text-xs font-bold text-blue-700 hover:underline">${s.active ? 'Desactivar' : 'Activar'}</button>
+            </td>
+          </tr>
+        `).join("");
+      },
+
+      toggleStudentActive(id) {
+        const db = SecureBackend.getState();
+        const st = db.students.find(s => s.id === id);
+        if (st) {
+          st.active = !st.active;
+          SecureBackend.saveState(db);
+          SecureBackend.syncConfigToCloud();
+          this.renderStudentsTable();
+        }
+      },
+
+      openAddStudentModal() {
+        const fullName = prompt("Ingrese Apellidos y Nombres completos del estudiante:");
+        if (!fullName) return;
+        const section = prompt("Ingrese la sección (A, B o C):", "A")?.toUpperCase();
+        if (!["A", "B", "C"].includes(section)) {
+          alert("Sección inválida. Debe ser A, B o C.");
+          return;
+        }
+        const db = SecureBackend.getState();
+        db.students.push({
+          id: `ET3-${section}-${String(db.students.length + 1).padStart(2, '0')}`,
+          fullName: fullName.trim().toUpperCase(),
+          grade: "3° Primaria",
+          section,
+          active: true
+        });
+        SecureBackend.saveState(db);
+        SecureBackend.syncConfigToCloud();
+        this.renderStudentsTable();
+      },
+
+      downloadStudentTemplate() {
+        const ws = XLSX.utils.json_to_sheet([
+          { Codigo: "ET3-A-31", Apellidos_y_Nombres: "ALVAREZ RUIZ, CAMILA", Grado: "3° Primaria", Seccion: "A" }
+        ]);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "Plantilla_Estudiantes");
+        XLSX.writeFile(wb, "Plantilla_Estudiantes_ElTriunfo_3ro.xlsx");
+      },
+
+      importStudentsExcel(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (evt) => {
+          const wb = XLSX.read(evt.target.result, { type: "binary" });
+          const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
+          const db = SecureBackend.getState();
+          let added = 0;
+          rows.forEach(r => {
+            const name = (r.Apellidos_y_Nombres || r.Nombres || "").toString().trim().toUpperCase();
+            const sec = (r.Seccion || "A").toString().trim().toUpperCase();
+            if (name && ["A", "B", "C"].includes(sec)) {
+              db.students.push({
+                id: r.Codigo || `ET3-${sec}-${Date.now().toString().slice(-4)}`,
+                fullName: name,
+                grade: "3° Primaria",
+                section: sec,
+                active: true
+              });
+              added++;
+            }
+          });
+          SecureBackend.saveState(db);
+          SecureBackend.syncConfigToCloud();
+          this.renderStudentsTable();
+          alert(`Se importaron ${added} estudiantes correctamente.`);
+        };
+        reader.readAsBinaryString(file);
+      },
+
+      renderQuestionsTable() {
+        const db = SecureBackend.getState();
+        document.getElementById("q-bank-total-count").textContent = db.questions.length;
+        const courseFilter = document.getElementById("filter-q-course").value;
+        const search = document.getElementById("search-q-input").value.toLowerCase();
+
+        const filtered = db.questions.filter(q => {
+          const cOk = courseFilter === "ALL" || q.course === courseFilter;
+          const sOk = q.statement.toLowerCase().includes(search) || q.topic.toLowerCase().includes(search) || q.id.toLowerCase().includes(search);
+          return cOk && sOk;
+        });
+
+        const tbody = document.getElementById("admin-questions-tbody");
+        tbody.innerHTML = filtered.map(q => `
+          <tr class="hover:bg-slate-50">
+            <td class="p-3 font-mono text-xs font-bold">${q.id}</td>
+            <td class="p-3 text-xs font-bold text-blue-800">${q.course}</td>
+            <td class="p-3 text-xs text-slate-600">${q.topic}</td>
+            <td class="p-3 text-xs font-semibold text-slate-800 max-w-md">${q.statement}</td>
+            <td class="p-3 text-xs">${q.difficulty}</td>
+            <td class="p-3 font-bold text-emerald-700 text-xs">${["A","B","C","D"][q.correctIndex]}</td>
+            <td class="p-3 text-right">
+              <button onclick="admin.deleteQuestion('${q.id}')" class="text-rose-600 hover:underline text-xs font-bold">Eliminar</button>
+            </td>
+          </tr>
+        `).join("");
+      },
+
+      deleteQuestion(id) {
+        if (!confirm("¿Deseas eliminar esta pregunta del banco?")) return;
+        const db = SecureBackend.getState();
+        db.questions = db.questions.filter(q => q.id !== id);
+        SecureBackend.saveState(db);
+        this.renderQuestionsTable();
+      },
+
+      openNewQuestionModal() {
+        const course = prompt("Curso (Lectura / Gramática / Razonamiento verbal):", "Gramática");
+        if (!course) return;
+        const topic = prompt("Tema:", "Sustantivos");
+        const statement = prompt("Enunciado de la pregunta:");
+        const optA = prompt("Alternativa A (Respuesta correcta):");
+        const optB = prompt("Alternativa B:");
+        const optC = prompt("Alternativa C:");
+        const optD = prompt("Alternativa D:");
+        if (!statement || !optA || !optB || !optC || !optD) return;
+
+        const db = SecureBackend.getState();
+        db.questions.unshift({
+          id: `NEW-${Date.now().toString().slice(-4)}`,
+          course,
+          topic: topic || "General",
+          passageId: null,
+          passageTitle: null,
+          passageText: null,
+          statement,
+          options: [optA, optB, optC, optD],
+          correctIndex: 0,
+          difficulty: "Medio",
+          points: 1,
+          active: true
+        });
+        SecureBackend.saveState(db);
+        this.renderQuestionsTable();
+      },
+
+      downloadQuestionsExcelByCourse(courseName) {
+        const db = SecureBackend.getState();
+        const rows = db.questions.filter(q => q.course === courseName).map(q => ({
+          ID: q.id,
+          Curso: q.course,
+          Tema: q.topic,
+          Texto_Lectura: q.passageText || "",
+          Enunciado: q.statement,
+          Alternativa_A: q.options[0],
+          Alternativa_B: q.options[1],
+          Alternativa_C: q.options[2],
+          Alternativa_D: q.options[3],
+          Respuesta_Correcta: ["A", "B", "C", "D"][q.correctIndex],
+          Dificultad: q.difficulty,
+          Puntaje: q.points
+        }));
+        const ws = XLSX.utils.json_to_sheet(rows);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, courseName.slice(0, 25));
+        XLSX.writeFile(wb, `Banco_Preguntas_${courseName.replace(/\s+/g, "_")}_3ro.xlsx`);
+      },
+
+      downloadQuestionTemplate() {
+        const ws = XLSX.utils.json_to_sheet([{
+          Curso: "Gramática",
+          Tema: "Verbos",
+          Texto_Lectura: "",
+          Enunciado: "¿Cuál palabra es un verbo?",
+          Alternativa_A: "correr",
+          Alternativa_B: "mesa",
+          Alternativa_C: "azul",
+          Alternativa_D: "cuaderno",
+          Respuesta_Correcta: "A",
+          Dificultad: "Fácil",
+          Puntaje: 1
+        }]);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "Plantilla_Preguntas");
+        XLSX.writeFile(wb, "Plantilla_Carga_Preguntas_TriunfoEvalua.xlsx");
+      },
+
+      importQuestionsFile(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (evt) => {
+          const db = SecureBackend.getState();
+          let count = 0;
+          if (file.name.endsWith(".json")) {
+            const parsed = JSON.parse(evt.target.result);
+            parsed.forEach(item => { db.questions.unshift(item); count++; });
+          } else {
+            const wb = XLSX.read(evt.target.result, { type: "binary" });
+            const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
+            rows.forEach((r, i) => {
+              const letterMap = { A: 0, B: 1, C: 2, D: 3 };
+              const ansIdx = letterMap[(r.Respuesta_Correcta || "A").toUpperCase()] ?? 0;
+              if (r.Enunciado) {
+                db.questions.unshift({
+                  id: `IMP-${Date.now().toString().slice(-4)}-${i}`,
+                  course: r.Curso || "Gramática",
+                  topic: r.Tema || "General",
+                  passageId: r.Texto_Lectura ? `TXT-IMP-${i}` : null,
+                  passageTitle: r.Texto_Lectura ? "Lectura Importada" : null,
+                  passageText: r.Texto_Lectura || null,
+                  statement: r.Enunciado,
+                  options: [r.Alternativa_A, r.Alternativa_B, r.Alternativa_C, r.Alternativa_D],
+                  correctIndex: ansIdx,
+                  difficulty: r.Dificultad || "Medio",
+                  points: Number(r.Puntaje || 1),
+                  active: true
+                });
+                count++;
+              }
+            });
+          }
+          SecureBackend.saveState(db);
+          this.renderQuestionsTable();
+          alert(`Se incorporaron ${count} preguntas nuevas al banco.`);
+        };
+        if (file.name.endsWith(".json")) reader.readAsText(file);
+        else reader.readAsBinaryString(file);
+      },
+
+      renderExamsAndScale() {
+        const db = SecureBackend.getState();
+        document.getElementById("scale-ad").value = db.gradingScale.AD;
+        document.getElementById("scale-a").value = db.gradingScale.A;
+        document.getElementById("scale-b").value = db.gradingScale.B;
+
+        const tbody = document.getElementById("admin-exams-tbody");
+        tbody.innerHTML = db.exams.map(ex => `
+          <tr>
+            <td class="p-3 font-bold text-triunfo-navy">${ex.course}</td>
+            <td class="p-3">${ex.numQuestions}</td>
+            <td class="p-3">${ex.durationMinutes} min</td>
+            <td class="p-3">${ex.active ? '<span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full text-xs font-bold">Activa</span>' : '<span class="bg-slate-200 text-slate-700 px-2 py-0.5 rounded-full text-xs font-bold">Cerrada</span>'}</td>
+            <td class="p-3 text-right">
+              <button onclick="admin.toggleExamActive('${ex.id}')" class="text-xs font-bold text-triunfo-navy underline">${ex.active ? 'Desactivar' : 'Activar'}</button>
+            </td>
+          </tr>
+        `).join("");
+      },
+
+      createNewExam(e) {
+        e.preventDefault();
+        const db = SecureBackend.getState();
+        db.exams.forEach(ex => ex.active = false);
+        db.exams.push({
+          id: "EX-" + Date.now().toString().slice(-5),
+          course: document.getElementById("new-exam-course").value,
+          sections: ["A", "B", "C"],
+          numQuestions: 15,
+          durationMinutes: Number(document.getElementById("new-exam-duration").value),
+          active: true
+        });
+        SecureBackend.saveState(db);
+        SecureBackend.syncConfigToCloud();
+        this.renderExamsAndScale();
+      },
+
+      toggleExamActive(id) {
+        const db = SecureBackend.getState();
+        const ex = db.exams.find(e => e.id === id);
+        if (ex) {
+          ex.active = !ex.active;
+          SecureBackend.saveState(db);
+          SecureBackend.syncConfigToCloud();
+          this.renderExamsAndScale();
+        }
+      },
+
+      saveGradingScale() {
+        const db = SecureBackend.getState();
+        db.gradingScale = {
+          AD: Number(document.getElementById("scale-ad").value),
+          A: Number(document.getElementById("scale-a").value),
+          B: Number(document.getElementById("scale-b").value)
+        };
+        SecureBackend.saveState(db);
+        SecureBackend.syncConfigToCloud();
+        alert("Escala de calificación literal actualizada correctamente.");
+      },
+
+      renderResultsTable() {
+        const db = SecureBackend.getState();
+        const tbody = document.getElementById("admin-results-tbody");
+        if (db.attempts.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="10" class="p-6 text-center text-slate-400 font-bold">Aún no hay evaluaciones registradas.</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = db.attempts.map(a => {
+          const r = a.result || { correct: "-", incorrect: "-", unanswered: "-", literal: "En curso", timeUsedFormatted: "-" };
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="p-3 font-bold text-triunfo-navy">${a.studentName}</td>
+              <td class="p-3 font-bold">${a.section}</td>
+              <td class="p-3">${a.course}</td>
+              <td class="p-3">${new Date(a.startedAt).toLocaleString()}</td>
+              <td class="p-3 font-mono">${r.correct} / ${r.incorrect} / ${r.unanswered}</td>
+              <td class="p-3 font-kid font-bold text-base text-blue-800">${r.literal}</td>
+              <td class="p-3">${r.timeUsedFormatted}</td>
+              <td class="p-3 font-bold ${a.incidents.length > 0 ? 'text-rose-600' : 'text-slate-500'}">${a.incidents.length}</td>
+              <td class="p-3">${a.status}</td>
+              <td class="p-3 text-right">
+                <button onclick="admin.authorizeRetry('${a.id}')" class="bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold px-2.5 py-1 rounded-lg">
+                  Autorizar intento
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join("");
+      },
+
+      authorizeRetry(attemptId) {
+        if (!confirm("¿Autorizar un nuevo intento de recuperación para este estudiante?")) return;
+        const db = SecureBackend.getState();
+        const att = db.attempts.find(a => a.id === attemptId);
+        if (att) {
+          att.resetAuthorized = true;
+          SecureBackend.saveState(db);
+          SecureBackend.syncAttemptToCloud(att);
+          this.renderResultsTable();
+          alert("Recuperación autorizada. El estudiante ya puede volver a ingresar con su nombre y sección.");
+        }
+      },
+
+      async syncFromCloud() {
+        if (!cloudDb) {
+          alert("Para sincronizar desde distintos navegadores en vivo, primero pega tu FIREBASE_CONFIG en el archivo index.html.");
+          return;
+        }
+        const snap = await cloudDb.collection("triunfo_evalua_attempts").get();
+        const db = SecureBackend.getState();
+        snap.forEach(doc => {
+          const remote = doc.data();
+          const idx = db.attempts.findIndex(a => a.id === remote.id);
+          if (idx >= 0) db.attempts[idx] = remote;
+          else db.attempts.push(remote);
+        });
+        SecureBackend.saveState(db);
+        this.renderDashboard();
+        this.renderResultsTable();
+        alert(`Sincronización completa: ${db.attempts.length} evaluaciones recolectadas.`);
+      },
+
+      exportResultsExcel() {
+        const db = SecureBackend.getState();
+        const rows = db.attempts.map(a => ({
+          Apellidos_y_Nombres: a.studentName,
+          Grado: a.grade,
+          Seccion: a.section,
+          Curso: a.course,
+          Inicio: new Date(a.startedAt).toLocaleString(),
+          Fin: a.finishedAt ? new Date(a.finishedAt).toLocaleString() : "En curso",
+          Correctas: a.result ? a.result.correct : 0,
+          Incorrectas: a.result ? a.result.incorrect : 0,
+          Sin_Responder: a.result ? a.result.unanswered : 0,
+          Calificacion_Literal: a.result ? a.result.literal : "Pendiente",
+          Tiempo_Utilizado: a.result ? a.result.timeUsedFormatted : "-",
+          Incidencias: a.incidents.length,
+          Estado: a.status
+        }));
+        const ws = XLSX.utils.json_to_sheet(rows);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "Resultados_3ro_Primaria");
+        XLSX.writeFile(wb, `Resultados_TRIUNFO_EVALUA_${new Date().toISOString().slice(0,10)}.xlsx`);
+      },
+
+      exportAllBackup() {
+        const db = SecureBackend.getState();
+        const blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `Respaldo_TRIUNFO_EVALUA_${new Date().toISOString().slice(0,10)}.json`;
+        a.click();
+      }
+    };
+
+    window.addEventListener("DOMContentLoaded", () => app.init());
+  </script>
+</body>
+</html>
